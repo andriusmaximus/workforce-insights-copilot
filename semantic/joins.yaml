@@ -1,0 +1,19 @@
+# Allowed joins. Composite keys only; cross-grain joins must declare the roll-up expression.
+joins:
+  - name: timesheet_to_vendor_week
+    left: fct_timesheet
+    right: mart_vendor_weekly
+    keys: [{left: vendor_id, right: vendor_id}, {left: week_start, right: week_start}]
+    cardinality: many_to_one
+  - name: vendor_week_to_attrition_month
+    left: mart_vendor_weekly
+    right: mart_attrition_monthly
+    keys: [{left: vendor_id, right: vendor_id}, {left: week_start, right: month_start}]
+    cardinality: many_to_one
+    rollup: {side: left, expr: "DATE_TRUNC(week_start, MONTH)"}
+  - name: timesheet_to_cost_center_month
+    left: fct_timesheet
+    right: mart_cost_center_monthly
+    keys: [{left: cost_center_id, right: cost_center_id}, {left: week_start, right: month_start}]
+    cardinality: many_to_one
+    rollup: {side: left, expr: "DATE_TRUNC(week_start, MONTH)"}

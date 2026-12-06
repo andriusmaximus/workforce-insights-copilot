@@ -1,0 +1,19 @@
+# Merged by `astro dev start`. Mounts the repo code/data and your gcloud credentials (read-only)
+# into every Airflow container, so the DAG imports the same `pipeline` package you run locally.
+# (Airflow 3 service names: api-server, scheduler, dag-processor, triggerer.)
+x-project-mounts: &project-mounts
+  - ../pipeline:/opt/project/pipeline:ro
+  - ../sql:/opt/project/sql:ro
+  - ../semantic:/opt/project/semantic:ro
+  - ../data:/opt/project/data:ro
+  - ${HOME}/.config/gcloud:/opt/gcloud:ro
+
+services:
+  scheduler:
+    volumes: *project-mounts
+  triggerer:
+    volumes: *project-mounts
+  dag-processor:
+    volumes: *project-mounts
+  api-server:
+    volumes: *project-mounts

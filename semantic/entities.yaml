@@ -1,0 +1,152 @@
+# Curated tables the NL2SQL agent and dashboard may query. Physical names use {curated} tokens.
+# sensitivity: public < internal < confidential < pseudonymous < pii
+# mask: none | hash | redact | block  (what a role below the column's sensitivity gets)
+entities:
+  fct_timesheet:
+    table: "{curated}.fct_timesheet"
+    description: >
+      One row per timesheet line (worker x week). Row-level, so per-worker compensation is
+      confidential. hours_productive here is RAW (NULL when is_complete is FALSE); KPIs must be
+      computed from mart_vendor_weekly, which applies the is_complete rule.
+    grain: [timesheet_id]
+    time_column: week_start
+    time_grain: WEEK
+    partition: "DATE_TRUNC(week_start, MONTH)"
+    cluster: [vendor_id, cost_center_id]
+    columns:
+      timesheet_id:     {type: STRING,  sensitivity: internal, mask: none, description: Timesheet line id.}
+      engagement_id:    {type: STRING,  sensitivity: internal, mask: none, description: Engagement the hours belong to.}
+      worker_id:        {type: STRING,  sensitivity: pseudonymous, mask: hash, description: Pseudonymous worker key; never join to PII.}
+      vendor_id:        {type: STRING,  sensitivity: internal, mask: none, description: Vendor supplying the worker.}
+      cost_center_id:   {type: STRING,  sensitivity: internal, mask: none, description: Cost centre charged.}
+      rate_card_id:     {type: STRING,  sensitivity: internal, mask: none, description: Contracted rate card applied.}
+      week_start:       {type: DATE,    sensitivity: internal, mask: none, description: Monday of the week.}
+      hours_billed:     {type: FLOAT64, sensitivity: internal, mask: none, description: Hours billed by the vendor.}
+      hours_productive: {type: FLOAT64, sensitivity: internal, mask: none, description: "RAW productive hours; NULL when is_complete is FALSE. Do not use for KPIs."}
+      is_complete:      {type: BOOL,    sensitivity: internal, mask: none, description: FALSE when hours_productive is missing; such rows are excluded from productivity KPIs.}
+      billed_rate:      {type: FLOAT64, sensitivity: confidential, mask: block, description: Hourly rate actually billed for this worker.}
+      rate_card_rate:   {type: FLOAT64, sensitivity: confidential, mask: block, description: Contracted hourly rate from the rate card.}
+      rate_variance_pct: {type: FLOAT64, sensitivity: confidential, mask: block, description: "Per-row billed/rate-card - 1. NOT the KPI; use metric rate_variance_pct (hours-weighted, mart_vendor_weekly)."}
+      cost_usd:         {type: FLOAT64, sensitivity: confidential, mask: block, description: Per-worker cost for the week.}
+      tenure_weeks:     {type: INT64,   sensitivity: internal, mask: none, description: Weeks since the worker started.}
+      worker_role:      {type: STRING,  sensitivity: internal, mask: none, description: Worker role (job family) from the workers dimension.}
+      seniority:        {type: STRING,  sensitivity: internal, mask: none, description: Worker seniority level from the workers dimension.}
+
+  mart_vendor_weekly:
+    table: "{curated}.mart_vendor_weekly"
+    description: >
+      Vendor x week KPIs. Source of truth for cost per productive hour, utilization and rate
+      variance. Columns suffixed _complete or named hours_productive count only is_complete rows;
+      cost_usd and hours_billed are unfiltered totals and must NOT be paired with hours_productive.
+    grain: [vendor_id, week_start]
+    time_column: week_start
+    time_grain: WEEK
+    partition: "DATE_TRUNC(week_start, MONTH)"
+    cluster: [vendor_id]
+    columns:
+      vendor_id:       {type: STRING,  sensitivity: internal, mask: none, description: Vendor id.}
+      week_start:      {type: DATE,    sensitivity: internal, mask: none, description: Monday of the week.}
+      active_workers:  {type: INT64,   sensitivity: internal, mask: none, description: Distinct workers with timesheets that week.}
+      cost_usd:        {type: FLOAT64, sensitivity: internal, mask: none, description: "Total cost incl. incomplete rows. Do not divide by hours_productive."}
+      hours_billed:    {type: FLOAT64, sensitivity: internal, mask: none, description: "Total billed hours incl. incomplete rows. Do not use for utilization."}
+      cost_usd_complete:      {type: FLOAT64, sensitivity: internal, mask: none, description: Cost of is_complete rows only.}
+      hours_billed_complete:  {type: FLOAT64, sensitivity: internal, mask: none, description: Billed hours of is_complete rows only.}
+      hours_productive:       {type: FLOAT64, sensitivity: internal, mask: none, description: Productive hours of is_complete rows only.}
+      rate_variance_pct:      {type: FLOAT64, sensitivity: internal, mask: none, description: Hours-weighted billed vs rate-card variance (canonical).}
+      cost_per_productive_hour: {type: FLOAT64, sensitivity: internal, mask: none, description: cost_usd_complete / hours_productive for the week.}
+      utilization:            {type: FLOAT64, sensitivity: internal, mask: none, description: hours_productive / hours_billed_complete for the week.}
+      rolling_13w_cost_usd:   {type: FLOAT64, sensitivity: internal, mask: none, description: Total cost over trailing 13 weeks.}
+      rolling_13w_cost_per_productive_hour: {type: FLOAT64, sensitivity: internal, mask: none, description: Trailing 13-week cost per productive hour.}
+      vendor_name:     {type: STRING,  sensitivity: internal, mask: none, description: Vendor display name.}
+      rank_cpph_week:  {type: INT64,   sensitivity: internal, mask: none, description: Rank by weekly cost per productive hour; 1 = cheapest.}
+      rank_cpph_13w:   {type: INT64,   sensitivity: internal, mask: none, description: Rank by 13-week cost per productive hour; 1 = cheapest.}
+
+  mart_attrition_monthly:
+    table: "{curated}.mart_attrition_monthly"
+    description: Vendor x month headcount, hires, terminations and attrition (monthly, rolling 3 months, change vs 6 months ago).
+    grain: [vendor_id, month_start]
+    time_column: month_start
+    time_grain: MONTH
+    partition: null
+    cluster: [vendor_id]
+    columns:
+      vendor_id:        {type: STRING,  sensitivity: internal, mask: none, description: Vendor id.}
+      month_start:      {type: DATE,    sensitivity: internal, mask: none, description: First day of the month.}
+      headcount_start:  {type: INT64,   sensitivity: internal, mask: none, description: Workers active at month start.}
+      hires:            {type: INT64,   sensitivity: internal, mask: none, description: Workers starting in the month.}
+      terminations:     {type: INT64,   sensitivity: internal, mask: none, description: Workers ending in the month.}
+      attrition_rate:   {type: FLOAT64, sensitivity: internal, mask: none, description: terminations / headcount_start for the month.}
+      attrition_rate_3m: {type: FLOAT64, sensitivity: internal, mask: none, description: Rolling 3-month attrition (sum of terminations / sum of headcount_start).}
+      vendor_name:      {type: STRING,  sensitivity: internal, mask: none, description: Vendor display name.}
+      attrition_rate_3m_change_vs_6m_ago: {type: FLOAT64, sensitivity: internal, mask: none, description: attrition_rate_3m minus its value 6 months earlier; positive = attrition rising.}
+      rank_attrition_3m: {type: INT64,  sensitivity: internal, mask: none, description: Rank by attrition_rate_3m within the month; 1 = highest attrition.}
+
+  mart_cost_center_monthly:
+    table: "{curated}.mart_cost_center_monthly"
+    description: Cost centre x month spend vs budget, year-to-date total and month-over-month change. Weeks belong to the month of their Monday.
+    grain: [cost_center_id, month_start]
+    time_column: month_start
+    time_grain: MONTH
+    partition: null
+    cluster: [cost_center_id]
+    columns:
+      cost_center_id:   {type: STRING,  sensitivity: internal, mask: none, description: Cost centre id.}
+      cost_center_name: {type: STRING,  sensitivity: internal, mask: none, description: Cost centre name.}
+      department:       {type: STRING,  sensitivity: internal, mask: none, description: Department owning the cost centre.}
+      region:           {type: STRING,  sensitivity: internal, mask: none, description: Region.}
+      month_start:      {type: DATE,    sensitivity: internal, mask: none, description: First day of the month.}
+      cost_usd:         {type: FLOAT64, sensitivity: internal, mask: none, description: Spend in the month.}
+      hours_billed:     {type: FLOAT64, sensitivity: internal, mask: none, description: Billed hours in the month.}
+      monthly_budget_usd: {type: FLOAT64, sensitivity: confidential, mask: block, description: Annual budget / 12.}
+      budget_utilization: {type: FLOAT64, sensitivity: internal, mask: none, description: cost_usd / monthly_budget_usd. Not the vendor utilization KPI.}
+      ytd_cost_usd:     {type: FLOAT64, sensitivity: internal, mask: none, description: Year-to-date running spend.}
+      mom_cost_change:  {type: FLOAT64, sensitivity: internal, mask: none, description: Month-over-month relative spend change.}
+
+  mart_tenure_cohorts:
+    table: "{curated}.mart_tenure_cohorts"
+    description: Retention curve by hire-quarter cohort (only workers hired inside the observed window; right-censored).
+    grain: [cohort_quarter, months_since_start]
+    time_column: null
+    time_grain: null
+    partition: null
+    cluster: [cohort_quarter]
+    columns:
+      cohort_quarter:     {type: DATE,  sensitivity: internal, mask: none, description: First day of the hire quarter.}
+      months_since_start: {type: INT64, sensitivity: internal, mask: none, description: Months elapsed since start (0-23).}
+      observable_workers: {type: INT64, sensitivity: internal, mask: none, description: Workers for whom this many months have elapsed.}
+      retained_workers:   {type: INT64, sensitivity: internal, mask: none, description: Observable workers still active.}
+      retention_rate:     {type: FLOAT64, sensitivity: internal, mask: none, description: retained_workers / observable_workers.}
+      cohort_size:        {type: INT64, sensitivity: internal, mask: none, description: Observable workers at month 0.}
+      retention_change_vs_prev_month: {type: FLOAT64, sensitivity: internal, mask: none, description: Change in retention_rate vs previous month.}
+
+  mart_task_features:
+    table: "{curated}.mart_task_features"
+    description: One row per task type with effort and repetitiveness features; input for automation questions.
+    grain: [task_id]
+    time_column: null
+    time_grain: null
+    partition: null
+    cluster: []
+    columns:
+      task_id:              {type: STRING,  sensitivity: internal, mask: none, description: Task type id.}
+      task_name:            {type: STRING,  sensitivity: internal, mask: none, description: Task name.}
+      department:           {type: STRING,  sensitivity: internal, mask: none, description: Department.}
+      structured_input_pct: {type: FLOAT64, sensitivity: internal, mask: none, description: Share of structured inputs.}
+      judgement_score:      {type: INT64,   sensitivity: internal, mask: none, description: Judgement required (higher = harder to automate).}
+      systems_touched:      {type: INT64,   sensitivity: internal, mask: none, description: Number of systems touched.}
+      log_count:            {type: INT64,   sensitivity: internal, mask: none, description: Number of task logs.}
+      distinct_workers:     {type: INT64,   sensitivity: internal, mask: none, description: Distinct workers performing the task.}
+      total_hours:          {type: FLOAT64, sensitivity: internal, mask: none, description: Total hours logged.}
+      avg_duration_minutes: {type: FLOAT64, sensitivity: internal, mask: none, description: Mean duration per log.}
+      duration_cv:          {type: FLOAT64, sensitivity: internal, mask: none, description: Coefficient of variation of duration.}
+      rework_rate:          {type: FLOAT64, sensitivity: internal, mask: none, description: Share of logs flagged as rework.}
+      avg_handoffs:         {type: FLOAT64, sensitivity: internal, mask: none, description: Mean handoffs per log.}
+
+# PII lives only in staging/raw workers. Never exposed in curated; listed so tests can prove it.
+restricted:
+  staging.workers:
+    full_name:     {sensitivity: pii, mask: block}
+    email:         {sensitivity: pii, mask: block}
+    phone:         {sensitivity: pii, mask: block}
+    date_of_birth: {sensitivity: pii, mask: block}
+    home_city:     {sensitivity: pii, mask: block}

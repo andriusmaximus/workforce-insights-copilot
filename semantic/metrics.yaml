@@ -1,0 +1,191 @@
+# kind: sum    -> SUM(column), rollup sum
+#       ratio  -> SAFE_DIVIDE(SUM(numerator), SUM(denominator)), rollup ratio_of_sums
+#       native -> stored column only valid at the entity's native grain (windows, ranks, rolling)
+# column: the mart column that stores the value at native grain (golden-checked against the mart SQL).
+# check_against_mart: false only where the mart formula differs by design (reason given).
+metrics:
+  cost_per_productive_hour:
+    entity: mart_vendor_weekly
+    kind: ratio
+    numerator: cost_usd_complete
+    denominator: hours_productive
+    column: cost_per_productive_hour
+    unit: usd_per_hour
+    description: Cost of complete timesheet rows divided by productive hours of the same rows.
+    synonyms: [cph, cost per productive hour, productivity cost, effective hourly cost]
+    default_time_window: {periods: 13, unit: WEEK}
+    valid_range: [0, 1000]
+    # Same definition computed from row-level data, used only when a requested dimension (role,
+    # seniority) does not exist on the mart. The is_complete rule is applied in BOTH terms.
+    variants:
+      fct_timesheet:
+        numerator: "IF(is_complete, cost_usd, 0)"
+        denominator: "IF(is_complete, hours_productive, 0)"
+  vendor_utilization:
+    entity: mart_vendor_weekly
+    kind: ratio
+    numerator: hours_productive
+    denominator: hours_billed_complete
+    column: utilization
+    unit: ratio
+    description: Productive hours divided by billed hours, complete rows only.
+    synonyms: [utilization, utilisation, vendor utilization, productivity]
+    default_time_window: {periods: 13, unit: WEEK}
+    valid_range: [0, 1]
+  budget_utilization:
+    entity: mart_cost_center_monthly
+    kind: ratio
+    numerator: cost_usd
+    denominator: monthly_budget_usd
+    column: budget_utilization
+    unit: ratio
+    description: Spend divided by monthly budget for a cost centre.
+    synonyms: [budget burn, budget usage, spend vs budget]
+    default_time_window: {periods: 12, unit: MONTH}
+    valid_range: [0, 10]
+    check_against_mart: false     # mart divides by annual_budget_usd / 12, stored as monthly_budget_usd
+  attrition_rate:
+    entity: mart_attrition_monthly
+    kind: ratio
+    numerator: terminations
+    denominator: headcount_start
+    column: attrition_rate
+    unit: ratio
+    description: Terminations divided by headcount at month start.
+    synonyms: [attrition, turnover, churn, leaver rate]
+    default_time_window: {periods: 12, unit: MONTH}
+    valid_range: [0, 1]
+  retention_rate:
+    entity: mart_tenure_cohorts
+    kind: ratio
+    numerator: retained_workers
+    denominator: observable_workers
+    column: retention_rate
+    unit: ratio
+    description: Share of observable workers still active n months after start.
+    synonyms: [retention, survival rate]
+    valid_range: [0, 1]
+  rework_rate:
+    entity: mart_task_features
+    kind: ratio
+    numerator: rework_rate * log_count
+    denominator: log_count
+    column: rework_rate
+    unit: ratio
+    description: Share of task logs flagged as rework, weighted by log count when aggregated.
+    synonyms: [rework, redo rate]
+    valid_range: [0, 1]
+    check_against_mart: false     # mart uses AVG over raw logs; we re-weight stored rates by log_count
+
+  rate_variance_pct:
+    entity: mart_vendor_weekly
+    kind: native
+    column: rate_variance_pct
+    unit: ratio
+    description: Hours-weighted billed vs rate-card variance (canonical; fct_timesheet column is per-row, not a KPI).
+    synonyms: [rate variance, rate drift, overbilling, billed above rate card]
+    default_time_window: {periods: 13, unit: WEEK}
+  rolling_13w_cost_per_productive_hour:
+    entity: mart_vendor_weekly
+    kind: native
+    column: rolling_13w_cost_per_productive_hour
+    unit: usd_per_hour
+    description: Trailing 13-week cost per productive hour.
+    synonyms: [rolling cost per productive hour]
+  rank_cpph_13w:
+    entity: mart_vendor_weekly
+    kind: native
+    column: rank_cpph_13w
+    unit: rank
+    description: Vendor rank by trailing 13-week cost per productive hour; 1 = cheapest.
+    synonyms: [vendor rank]
+  attrition_rate_3m:
+    entity: mart_attrition_monthly
+    kind: native
+    column: attrition_rate_3m
+    unit: ratio
+    description: Rolling 3-month attrition.
+    synonyms: [rolling attrition]
+  attrition_rate_3m_change_vs_6m_ago:
+    entity: mart_attrition_monthly
+    kind: native
+    column: attrition_rate_3m_change_vs_6m_ago
+    unit: ratio_points
+    description: Change of rolling 3-month attrition vs 6 months earlier; positive = attrition rising.
+    synonyms: [attrition trend, rising attrition]
+    default_time_window: {periods: 6, unit: MONTH}
+  ytd_cost_usd:
+    entity: mart_cost_center_monthly
+    kind: native
+    column: ytd_cost_usd
+    unit: usd
+    description: Year-to-date running spend.
+    synonyms: [ytd spend]
+  mom_cost_change:
+    entity: mart_cost_center_monthly
+    kind: native
+    column: mom_cost_change
+    unit: ratio
+    description: Month-over-month relative spend change.
+    synonyms: [month over month spend]
+
+  vendor_cost_usd:
+    entity: mart_vendor_weekly
+    kind: sum
+    column: cost_usd
+    unit: usd
+    description: Total vendor cost including incomplete rows (do not pair with productive hours).
+    synonyms: [vendor spend, vendor cost]
+    default_time_window: {periods: 13, unit: WEEK}
+  vendor_hours_billed:
+    entity: mart_vendor_weekly
+    kind: sum
+    column: hours_billed
+    unit: hours
+    description: Total billed hours including incomplete rows.
+    synonyms: [billed hours]
+    default_time_window: {periods: 13, unit: WEEK}
+  productive_hours:
+    entity: mart_vendor_weekly
+    kind: sum
+    column: hours_productive
+    unit: hours
+    description: Productive hours of complete rows.
+    synonyms: [productive hours]
+    default_time_window: {periods: 13, unit: WEEK}
+  cost_center_spend_usd:
+    entity: mart_cost_center_monthly
+    kind: sum
+    column: cost_usd
+    unit: usd
+    description: Spend per cost centre.
+    synonyms: [cost centre spend, department spend]
+    default_time_window: {periods: 12, unit: MONTH}
+  headcount_start:
+    entity: mart_attrition_monthly
+    kind: sum
+    column: headcount_start
+    unit: workers
+    description: Workers active at month start (summing across months gives worker-months).
+    synonyms: [headcount]
+    default_time_window: {periods: 12, unit: MONTH}
+  hires:
+    entity: mart_attrition_monthly
+    kind: sum
+    column: hires
+    unit: workers
+    description: Workers starting in the period.
+    synonyms: [new hires, starters]
+    default_time_window: {periods: 12, unit: MONTH}
+  terminations:
+    entity: mart_attrition_monthly
+    kind: sum
+    column: terminations
+    unit: workers
+    description: Workers ending in the period.
+    synonyms: [leavers, exits]
+    default_time_window: {periods: 12, unit: MONTH}
+
+# Terms that name more than one metric; the default must be one of the candidates.
+ambiguous_terms:
+  utilization: {default: vendor_utilization, alternatives: [budget_utilization]}

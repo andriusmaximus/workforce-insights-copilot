@@ -1,0 +1,73 @@
+# CLAUDE.md
+
+Portfolio project "Workforce Insights Copilot": a governed NL→SQL analytics tool over **synthetic**
+extended-workforce data (contractors, vendors, agencies) in BigQuery. `TASK.md` has the full brief and
+the 8 components; this file covers what you need to work in the repo.
+
+Not a git repo. All data is synthetic: never add real workforce data.
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `data_gen/generate.py` | Seeded synthetic data generator → Parquet in `data/raw/` (plants vendor drift, attrition, task archetypes). `_ground_truth.json` is for ML/eval only; never load it into BigQuery or show it to the agent |
+| `pipeline/` | Component 1: raw → staging → curated (`steps.py`, `bq.py`, `dq.py`, `staging.py`, `config.py`, `run_local.py`) |
+| `sql/` | `ddl/` (raw, staging, ops), `staging/` upserts, `marts/` (window functions, partitioned/clustered) |
+| `airflow/` | Astro project, DAG `workforce_daily` (no schedule, triggered by hand). See `airflow/README.md` |
+| `semantic/` | Component 2: YAML single source of truth (`entities`, `metrics`, `dimensions`, `joins`, `policies`, `examples`) + loader, compiler, validators, `publish.py` |
+| `nl2sql/` | Component 3: retrieval → LLM (local Ollama) → sqlglot guardrails → dry run → execute, capped repair loop. See `nl2sql/README.md` |
+| `tests/` | pytest, mostly offline |
+
+BigQuery datasets (prefix `wf_`): `wf_raw`, `wf_staging`, `wf_curated`, `wf_ops`.
+
+## Commands
+
+```bash
+source .venv/bin/activate && pip install -r requirements.txt
+export GCP_PROJECT=<project>                          # required by anything touching BigQuery; also needs ADC
+
+python data_gen/generate.py --split-daily             # generate data
+python -m pipeline.run_local --init                   # create datasets/tables
+python -m pipeline.run_local --date 2025-12-31 --full-history   # full load without Airflow
+python -m semantic.validate                           # offline semantic-layer consistency check
+python -m semantic.validate --bq                      # needs BigQuery: schema, dry runs, valid ranges
+python -m nl2sql "question" --role analyst            # roles: exec | analyst | vendor_manager (--scope V001)
+
+pytest                                                # offline suite
+pytest tests/test_nl2sql_agent.py -k name             # single test
+NL2SQL_LIVE=1 GCP_PROJECT=... pytest tests/test_nl2sql_live.py   # needs Ollama + BigQuery
+cd airflow && astro dev start                         # Airflow UI (Podman, no Docker)
+```
+
+## Architecture rules
+
+- **The semantic layer is the single source of truth.** A KPI is defined once in `semantic/metrics.yaml`; the agent,
+  dashboards and validators all read it. Never hard-code a metric formula elsewhere. After changing YAML, run
+  `python -m semantic.validate`, then republish descriptions with `semantic/publish.py` (marts are
+  `CREATE OR REPLACE`d each run, which drops descriptions, so publish after marts are built).
+- **Guardrails are defence in depth, not the security boundary.** `nl2sql/guardrails.py` checks the model's SQL before
+  rewriting; real enforcement belongs at the data layer (row access policies, policy tags, read-only service
+  account). Don't weaken a guardrail to make a test pass, and never rely on the prompt for access control.
+- Hidden columns and denied tables must never reach the prompt (snippets are built per role) and error messages must
+  not confirm a hidden column exists.
+- Fatal violations (DML, forbidden source, missing row scope, infra errors) are never retried; repairable ones use
+  stable `E_*` codes from `nl2sql/models.py`.
+- `vendor_manager` row scope comes from the caller's trusted `--scope`, never from user text.
+- Metric defaults use data-relative windows (`MAX(time_col)`), never `CURRENT_DATE()` (the feed ends 2026-01-22).
+- Pipeline runs must stay idempotent (re-runs replace rows, never duplicate). Prefer one `full_history` run over
+  hundreds of single-day runs (BigQuery table-operation quotas).
+- LLM and embeddings run locally via Ollama; only SQL goes to BigQuery.
+
+## Config (env)
+
+Pipeline: `GCP_PROJECT` (or `GOOGLE_CLOUD_PROJECT`), `BQ_LOCATION` (US), `BQ_DATASET_PREFIX` (`wf_`), `WF_DATA_DIR`,
+`WF_SQL_DIR`. Agent: `NL2SQL_MODEL` (`qwen3.6:35b`), `NL2SQL_EMBED_MODEL`, `OLLAMA_HOST`, `NL2SQL_NUM_CTX`,
+`NL2SQL_MAX_BYTES_BILLED` (1 GB), `NL2SQL_DRYRUN_MAX_BYTES` (100 MB), `NL2SQL_ROW_LIMIT`, `NL2SQL_MAX_RETRIES`,
+`NL2SQL_IMPERSONATE_SA`, `NL2SQL_REQUIRE_READER_SA`. Full list in `nl2sql/config.py`.
+`airflow/.env` holds local secrets/config (gitignored, template in `.env.example`); don't print or commit it.
+
+## Status
+
+Components 1 to 3 exist. Not yet built (per `TASK.md`): 4 audit/RLS enforcement and injection tests, 5 ML, 6 eval
+harness and A/B, 7 Vega-Lite chat UI/dashboards, 8 exec one-pager. Known gaps are listed in `nl2sql/README.md`
+("Known limits").

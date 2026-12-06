@@ -1,0 +1,10 @@
+# Declarative input for BigQuery policy tags / row-access policies. Enforcement lives at the data
+# layer (TASK.md:35); this file only records the intent so the two cannot silently diverge.
+roles:
+  exec:
+    max_sensitivity: confidential
+  analyst:
+    max_sensitivity: pseudonymous
+  vendor_manager:
+    max_sensitivity: internal
+    row_scope: {dimension: vendor}   # entities without this dimension are denied

@@ -1,0 +1,13 @@
+# synthetic data generator
+numpy
+pandas
+pyarrow
+faker
+# pipeline (local runs, tests)
+google-cloud-bigquery
+db-dtypes
+pytest
+pyyaml
+sqlglot
+# NL2SQL agent (component 3)
+numpy

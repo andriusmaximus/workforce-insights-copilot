@@ -1,0 +1,5 @@
+google-cloud-bigquery>=3.25
+pandas
+pyarrow
+db-dtypes
+pyyaml
