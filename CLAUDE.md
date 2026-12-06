@@ -33,7 +33,7 @@ python -m pipeline.run_local --date 2025-12-31 --full-history   # full load with
 python -m semantic.validate                           # offline semantic-layer consistency check
 python -m semantic.validate --bq                      # needs BigQuery: schema, dry runs, valid ranges
 python -m nl2sql "question" --role analyst            # roles: exec | analyst | vendor_manager (--scope V001)
-bash nl2sql/setup_principals.sh V001,V002             # per-role service accounts (once)
+bash nl2sql/setup_principals.sh all                   # per-role + per-vendor service accounts (once)
 export WF_ADMIN_PRINCIPALS=user:you@x.com; python -m semantic.enforce --apply   # then --check; pipeline runs it too
 python -m security.run --layers l1,l2                 # attack suite; l3 needs Ollama; DML/DDL attacks are dry runs
 

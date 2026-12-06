@@ -183,8 +183,9 @@ def enforce_access(cfg: Config, run_id: str, logical_date: date) -> None:
     if not admins:
         print("WARNING: WF_ADMIN_PRINCIPALS not set; access policies NOT applied", flush=True)
         return
-    vendors = [v.strip() for v in os.environ.get("WF_SCOPE_VENDORS", "V001,V002").split(",") if v.strip()]
-    pl = enforce.plan(load(), cfg, vendors, admins)
+    model = load()
+    vendors = enforce.resolve_vendors(cfg, model, os.environ.get("WF_SCOPE_VENDORS", "all"))
+    pl = enforce.plan(model, cfg, vendors, admins)
     enforce.apply(cfg, pl)
     drift = enforce.check(cfg, pl)
     _audit(cfg, run_id, logical_date, "enforce_access", [{"table": "curated.*", "rows_out": len(pl.row_policies),

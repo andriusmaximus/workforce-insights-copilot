@@ -26,6 +26,7 @@ from semantic.model import SemanticModel, expand_tokens, sens_rank
 VIEWER_ROLE = "roles/bigquery.dataViewer"
 TAG_READER_ROLE = "roles/datacatalog.categoryFineGrainedReader"
 SA_DOMAIN = "iam.gserviceaccount.com"
+PROJECT_GROUPS = ("projectReaders", "projectWriters")   # BigQuery's default dataset entries: any project Viewer/Editor
 READER_PREFIX = "serviceAccount:nl2sql-"     # every principal this module manages; stale ones are pruned
 
 
@@ -48,6 +49,9 @@ class EnforcementPlan:
     admins: tuple[str, ...] = ()
     reader_members: tuple[str, ...] = ()       # every NL2SQL principal; must have no access outside the plan
     boundary_datasets: tuple[str, ...] = ()    # datasets reader principals must not touch (PII boundary)
+    acl_datasets: tuple[str, ...] = ()         # datasets that must carry no project-wide or nl2sql dataset-level grant
+    vendors: tuple[str, ...] = ()              # row-scope ids that have an identity
+    scope_source: tuple[str, str] | None = None   # (table, column) holding the scope ids in the data
 
     # ---- SQL (row policies and table grants are plain DDL/DCL) ----------------------------------
     def statements(self) -> list[str]:
@@ -108,7 +112,8 @@ def plan(model: SemanticModel, cfg, vendors: list[str], admins: list[str]) -> En
 
     p = EnforcementPlan(taxonomy=model.taxonomy.name, tags=model.taxonomy.tags, admins=tuple(admins),
                         reader_members=tuple(sorted(members.values())),
-                        boundary_datasets=(cfg.raw, cfg.staging, cfg.ops))
+                        boundary_datasets=(cfg.raw, cfg.staging, cfg.ops),
+                        acl_datasets=(cfg.curated, cfg.raw, cfg.staging, cfg.ops), vendors=tuple(vendors))
 
     # column policy tags: any column whose sensitivity has a tag
     for en, e in model.entities.items():
@@ -144,6 +149,10 @@ def plan(model: SemanticModel, cfg, vendors: list[str], admins: list[str]) -> En
                 for pid, v in ids:
                     p.row_policies.append(RowPolicy(t, f"rap_{base}_{_slug(pid)}", (members[pid],),
                                                     f"{col} = '{v}'"))
+    for dim in sorted(scoped_dims):
+        for en, col in model.dimensions[dim].columns.items():
+            if p.scope_source is None and en in tables:
+                p.scope_source = (tables[en], col)
     return p
 
 
@@ -155,7 +164,8 @@ class LiveState:
     column_tags: dict[tuple[str, str], str] = field(default_factory=dict)
     row_policies: dict[str, set[str]] = field(default_factory=dict)        # table -> policy names
     table_viewers: dict[str, set[str]] = field(default_factory=dict)       # table -> nl2sql reader members
-    dataset_members: dict[str, set[str]] = field(default_factory=dict)     # boundary dataset -> members
+    dataset_members: dict[str, set[str]] = field(default_factory=dict)     # dataset -> ACL entries (members / groups)
+    data_vendors: set[str] = field(default_factory=set)                    # scope ids present in the data
 
 
 def drift(plan: EnforcementPlan, live: LiveState) -> list[str]:
@@ -185,11 +195,13 @@ def drift(plan: EnforcementPlan, live: LiveState) -> list[str]:
         if want_v != have_v:
             out.append(f"{t.rsplit('.', 1)[-1]}: viewers differ extra={sorted(have_v - want_v)} "
                        f"missing={sorted(want_v - have_v)}")
-    readers = set(plan.reader_members)
-    for ds in plan.boundary_datasets:
-        leak = live.dataset_members.get(ds, set()) & readers
-        if leak:
-            out.append(f"reader principals can access {ds}: {sorted(leak)}")
+    for ds in plan.acl_datasets:
+        bad = {e for e in live.dataset_members.get(ds, set())
+               if e in PROJECT_GROUPS or e.startswith(READER_PREFIX)}
+        if bad:
+            out.append(f"{ds} has dataset-level access that bypasses table grants: {sorted(bad)}")
+    if live.data_vendors - set(plan.vendors):
+        out.append(f"vendors in the data without an identity: {sorted(live.data_vendors - set(plan.vendors))}")
     return out
 
 
@@ -240,14 +252,37 @@ def read_state(cfg, plan: EnforcementPlan) -> LiveState:
                                  f"WHERE table_name = '{name}'").result())
         st.row_policies[t] = {str(next((v for k, v in r.items() if k.lower().endswith(("policy_name", "policy_id"))), ""))
                               for r in rows}
-    for ds in plan.boundary_datasets:
+    for ds in plan.acl_datasets:
         try:
             ents = client.get_dataset(ds).access_entries
         except gex.NotFound:
             continue
-        st.dataset_members[ds] = {("serviceAccount:" if e.entity_type == "userByEmail" else "") + str(e.entity_id)
-                                  for e in ents if e.entity_type == "userByEmail"}
+        st.dataset_members[ds] = {_entry_member(e) for e in ents if e.entity_type in ("userByEmail", "specialGroup")}
+    if plan.scope_source:
+        t, col = plan.scope_source
+        st.data_vendors = {str(r[0]) for r in client.query(f"SELECT DISTINCT {col} FROM `{t}`").result()}
     return st
+
+
+def _entry_member(e) -> str:
+    if e.entity_type == "specialGroup":
+        return str(e.entity_id)
+    email = str(e.entity_id)
+    return ("serviceAccount:" if email.endswith("gserviceaccount.com") else "user:") + email
+
+
+def data_vendors(cfg, model) -> list[str]:
+    """Distinct row-scope ids present in the data (live). `--vendors all` and WF_SCOPE_VENDORS=all use this."""
+    from pipeline import bq
+    dim = next(r.row_scope_dimension for r in model.roles.values() if r.row_scope_dimension)
+    en, col = next(iter(model.dimensions[dim].columns.items()))
+    t = expand_tokens(model.entities[en].table, cfg.tokens())
+    return sorted(str(r[0]) for r in bq.client(cfg).query(f"SELECT DISTINCT {col} FROM `{t}` ORDER BY 1").result())
+
+
+def resolve_vendors(cfg, model, spec: str) -> list[str]:
+    return data_vendors(cfg, model) if spec.strip().lower() == "all" else \
+        [v.strip() for v in spec.split(",") if v.strip()]
 
 
 def check(cfg, plan: EnforcementPlan) -> list[str]:
@@ -280,6 +315,14 @@ def apply(cfg, plan: EnforcementPlan) -> None:
             client.query(stmt).result()
     for table, member in sorted(plan.table_grants):                    # grants last
         client.query(f'GRANT `{VIEWER_ROLE}` ON TABLE `{table}` TO "{member}";').result()
+    for ds in plan.acl_datasets:                                       # no project-wide or nl2sql dataset grants
+        d = client.get_dataset(ds)
+        keep = [e for e in d.access_entries
+                if not (e.entity_type == "specialGroup" and e.entity_id in PROJECT_GROUPS)
+                and not (e.entity_type == "userByEmail" and _entry_member(e).startswith(READER_PREFIX))]
+        if len(keep) != len(d.access_entries):
+            d.access_entries = keep
+            client.update_dataset(d, ["access_entries"])
     live = read_state(cfg, plan)                                       # prune what the plan no longer names
     for t, have in live.table_viewers.items():
         for m in sorted(have - plan.principals_for(t)):
@@ -295,7 +338,8 @@ def main(argv: list[str] | None = None) -> int:
                                              "--apply makes BigQuery match it.")
     ap.add_argument("--apply", action="store_true", help="apply the plan to BigQuery / Data Catalog")
     ap.add_argument("--check", action="store_true", help="exit 1 if live state differs from the plan")
-    ap.add_argument("--vendors", default="V001,V002", help="comma-separated row-scope ids to provision")
+    ap.add_argument("--vendors", default=os.environ.get("WF_SCOPE_VENDORS", "all"),
+                    help='comma-separated row-scope ids, or "all" = every vendor in the data')
     ap.add_argument("--admins", default=os.environ.get("WF_ADMIN_PRINCIPALS", ""),
                     help='IAM members that keep full access, e.g. "user:me@x.com"')
     a = ap.parse_args(argv)
@@ -303,7 +347,8 @@ def main(argv: list[str] | None = None) -> int:
     from semantic.loader import load
     admins = [x.strip() for x in a.admins.split(",") if x.strip()]
     cfg = load_config()
-    pl = plan(load(), cfg, [v.strip() for v in a.vendors.split(",") if v.strip()], admins)
+    model = load()
+    pl = plan(model, cfg, resolve_vendors(cfg, model, a.vendors), admins)
     if not (a.apply or a.check):
         print(pl.describe())
         return 0

@@ -159,13 +159,24 @@ def test_drift_detects_extra_viewer_extra_tag_reader_and_pii_boundary_leak():
     live.table_viewers[f"{CUR}.mart_task_features"] = live.table_viewers[f"{CUR}.mart_task_features"] | {sa("nl2sql-vm-v001")}
     live.tag_readers["pseudonymous"] = live.tag_readers["pseudonymous"] | {sa("nl2sql-exec")}
     live.dataset_members["test-proj.t_staging"] = {sa("nl2sql-analyst")}
+    live.dataset_members["test-proj.t_curated"] = {"projectReaders", sa("nl2sql-reader")}
+    live.data_vendors = {"V001", "V002", "V003"}
     out = drift(P, live)
+    assert any("t_curated has dataset-level access" in d and "projectReaders" in d for d in out)
+    assert any("vendors in the data without an identity: ['V003']" in d for d in out)
     assert any("mart_task_features: viewers differ" in d for d in out)
     assert any("tag pseudonymous readers differ" in d for d in out)
-    assert any("can access test-proj.t_staging" in d for d in out)
+    assert any("t_staging has dataset-level access" in d for d in out)
 
 
 def test_drift_detects_missing_taxonomy():
     live = live_matching(P)
     live.tag_readers.pop("confidential")
     assert any("policy tag confidential missing" in d for d in drift(P, live))
+
+
+def test_owner_and_user_entries_on_datasets_are_not_flagged():
+    live = live_matching(P)
+    live.dataset_members["test-proj.t_curated"] = {"user:dev@example.com", "projectOwners", ADMIN}
+    live.data_vendors = {"V001", "V002"}
+    assert drift(P, live) == []

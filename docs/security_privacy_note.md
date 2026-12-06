@@ -72,12 +72,14 @@ without a durable sink. The writer is a separate identity that can only write th
   `rate_variance_pct`, `cost_usd` on `fct_timesheet`, and `monthly_budget_usd`). Everything else is `internal`.
 - **No masking.** `mask: hash/redact` in `entities.yaml` is realised as *blocked*; dynamic data masking is the
   production upgrade.
-- **Project-level roles bypass the design.** The datasets grant `READER` to `projectReaders`. Any principal with a
-  project-level viewer role can read every table. Production needs those special-group grants removed.
-- **Old shared reader.** `nl2sql-reader` still has dataset-level `READER` on `wf_curated` until removed.
-- **Vendor identities are a demo mechanism.** Only V001 and V002 are provisioned; the data has 24 vendors. A row policy
-  cannot see a per-request scope, only the identity, so each scope needs its own service account. Production should use
-  end-user identity passthrough with a mapping-table policy.
+- **Dataset-level access is closed and checked.** `wf_curated`, `wf_raw`, `wf_staging` and `wf_ops` list only the
+  project owners and the admin. `projectReaders`, `projectWriters` and any `nl2sql-*` dataset grant are removed by
+  `semantic.enforce --apply` and reported as drift by `--check` (which the pipeline runs after every load). The old
+  shared `nl2sql-reader` account is deleted. A project *Owner* can still read everything; that is outside this design.
+- **Every vendor has an identity.** `--vendors all` (the default) provisions one service account per vendor found in
+  the data, and `--check` fails if the data has a vendor with no identity. Vendor identities remain a demo
+  mechanism: a row policy sees only the identity, never a per-request scope, so each scope needs its own account.
+  Production should use end-user identity passthrough with a mapping-table policy.
 - **The developer holds `serviceAccountTokenCreator` on every identity**, so the real trust boundary is the app process,
   not IAM. "Append-only" audit is a convention (`dataEditor` can also update and delete); production needs a Cloud Audit
   Logs sink to a locked bucket.

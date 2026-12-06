@@ -65,4 +65,4 @@ def from_env(cfg: Config) -> NL2SQLConfig:
         seed=_int("NL2SQL_SEED", 7),
         reader_sa=e.get("NL2SQL_IMPERSONATE_SA") or None,
         require_reader_sa=e.get("NL2SQL_REQUIRE_READER_SA", "0") in ("1", "true", "yes"),
-        per_role_identities=e.get("NL2SQL_PER_ROLE_IDENTITIES", "0") in ("1", "true", "yes"))
+        per_role_identities=e.get("NL2SQL_PER_ROLE_IDENTITIES", "1") in ("1", "true", "yes"))   # on unless "0"
