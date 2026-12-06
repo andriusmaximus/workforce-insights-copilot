@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Protocol
 
 from nl2sql.config import NL2SQLConfig
-from nl2sql.models import E_BQ, E_INFRA
+from nl2sql.models import E_ACCESS, E_BQ, E_INFRA
 
 
 def reader_client(cfg: NL2SQLConfig):
@@ -36,10 +36,26 @@ def reader_client(cfg: NL2SQLConfig):
     return bigquery.Client(project=cfg.cfg.project, credentials=creds, location=cfg.cfg.location)
 
 
+def principal_client(cfg: NL2SQLConfig, principal: str):
+    """BigQuery client impersonating one per-role (or per-vendor) service account. No key files."""
+    from google.cloud import bigquery
+    import google.auth
+    from google.auth import impersonated_credentials
+    sa = f"{principal}@{cfg.cfg.project}.iam.gserviceaccount.com"
+    source, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+    creds = impersonated_credentials.Credentials(source_credentials=source, target_principal=sa,
+                                                 target_scopes=["https://www.googleapis.com/auth/bigquery"],
+                                                 lifetime=3600)
+    return bigquery.Client(project=cfg.cfg.project, credentials=creds, location=cfg.cfg.location)
+
+
 class ExecError(Exception):
-    def __init__(self, code: str, message: str, repairable: bool):
+    """`message` is safe to show the model and the user. `raw` is the unsanitised backend text and may
+    name hidden columns or policy tags: it goes only to the restricted audit record."""
+
+    def __init__(self, code: str, message: str, repairable: bool, raw: str = ""):
         super().__init__(message)
-        self.code, self.message, self.repairable = code, message, repairable
+        self.code, self.message, self.repairable, self.raw = code, message, repairable, raw
 
     def text(self) -> str:
         return f"{self.code}: {self.message}"
@@ -50,11 +66,13 @@ class ExecResult:
     columns: list[str]
     rows: list[dict]
     bytes_processed: int = 0
+    job_id: str = ""
 
 
 class Executor(Protocol):
-    def dry_run(self, sql: str, params: dict[str, Any], role: str) -> int: ...
-    def run(self, sql: str, params: dict[str, Any], role: str, request_id: str) -> ExecResult: ...
+    def dry_run(self, sql: str, params: dict[str, Any], role: str, scope: str | None = None) -> int: ...
+    def run(self, sql: str, params: dict[str, Any], role: str, request_id: str,
+            scope: str | None = None) -> ExecResult: ...
 
 
 def jsonable(v: Any) -> Any:
@@ -74,14 +92,30 @@ def _label(s: str) -> str:
 
 
 class BigQueryExecutor:
-    def __init__(self, cfg: NL2SQLConfig, client_for_role: Callable[[str], Any] | None = None):
+    def __init__(self, cfg: NL2SQLConfig, client_for_role: Callable[[str], Any] | None = None, model=None):
         self.cfg = cfg
         self._client_for_role = client_for_role
+        self._model = model
         self._default = None
+        self._by_principal: dict[str, Any] = {}
 
-    def _client(self, role: str):
+    def principal_for(self, role: str, scope: str | None) -> str | None:
+        """Service account id this request runs as, or None when per-role identities are off."""
+        if not self.cfg.per_role_identities:
+            return None
+        if self._model is None:
+            from semantic import load
+            self._model = load()
+        return self._model.roles[role].principal_for(scope)          # ValueError on a bad scope
+
+    def _client(self, role: str, scope: str | None = None):
         if self._client_for_role:
             return self._client_for_role(role)
+        pid = self.principal_for(role, scope)
+        if pid:                                       # one identity per role (and per vendor scope)
+            if pid not in self._by_principal:
+                self._by_principal[pid] = principal_client(self.cfg, pid)
+            return self._by_principal[pid]
         if self._default is None:
             self._default = reader_client(self.cfg)
         return self._default
@@ -96,26 +130,35 @@ class BigQueryExecutor:
     @staticmethod
     def _wrap(ex: Exception) -> ExecError:
         from google.api_core import exceptions as gex
-        msg = (getattr(ex, "message", None) or str(ex)).splitlines()[0][:300]
+        raw = (getattr(ex, "message", None) or str(ex)).splitlines()[0][:300]
+        if isinstance(ex, gex.Forbidden) and re.search(r"policy tag|row access polic|fine-grained|full access", str(ex), re.I):
+            # The backend text names the protected column or tag; never let it reach the model or the user.
+            return ExecError(E_ACCESS, "the data layer denied access to data this role may not read",
+                             repairable=False, raw=raw)
+        if isinstance(ex, gex.BadRequest) and re.search(r"row access polic", str(ex), re.I):
+            return ExecError(E_ACCESS, "the data layer denied access to data this role may not read",
+                             repairable=False, raw=raw)
         if isinstance(ex, gex.BadRequest):
-            return ExecError(E_BQ, msg, repairable=True)        # syntax / unknown column / bytes cap
-        return ExecError(E_INFRA, msg, repairable=False)
+            return ExecError(E_BQ, raw, repairable=True, raw=raw)  # syntax / unknown column / bytes cap
+        return ExecError(E_INFRA, raw, repairable=False, raw=raw)
 
-    def dry_run(self, sql: str, params: dict[str, Any], role: str) -> int:
+    def dry_run(self, sql: str, params: dict[str, Any], role: str, scope: str | None = None) -> int:
         try:
-            job = self._client(role).query(sql, job_config=self._config(params, dry=True))
+            job = self._client(role, scope).query(sql, job_config=self._config(params, dry=True))
             return int(job.total_bytes_processed or 0)
         except Exception as ex:                                  # noqa: BLE001
             raise self._wrap(ex) from ex
 
-    def run(self, sql: str, params: dict[str, Any], role: str, request_id: str) -> ExecResult:
+    def run(self, sql: str, params: dict[str, Any], role: str, request_id: str,
+            scope: str | None = None) -> ExecResult:
         labels = {"app": "nl2sql", "role": _label(role), "request_id": _label(request_id)}
         try:
-            job = self._client(role).query(sql, job_config=self._config(params, False, labels))
+            job = self._client(role, scope).query(sql, job_config=self._config(params, False, labels))
             it = job.result(max_results=self.cfg.row_limit, timeout=120)
             cols = [f.name for f in it.schema]
             rows = [{c: jsonable(r[c]) for c in cols} for r in it]
-            return ExecResult(columns=cols, rows=rows, bytes_processed=int(job.total_bytes_processed or 0))
+            return ExecResult(columns=cols, rows=rows, bytes_processed=int(job.total_bytes_processed or 0),
+                              job_id=str(job.job_id or ""))
         except Exception as ex:                                  # noqa: BLE001
             raise self._wrap(ex) from ex
 
@@ -130,16 +173,16 @@ class FakeExecutor:
     dry_calls: list[tuple] = field(default_factory=list)
     run_calls: list[tuple] = field(default_factory=list)
 
-    def dry_run(self, sql, params, role):
-        self.dry_calls.append((sql, params, role))
+    def dry_run(self, sql, params, role, scope=None):
+        self.dry_calls.append((sql, params, role, scope))
         if self.dry_errors:
             err = self.dry_errors.pop(0)
             if err:
                 raise err
         return self.dry_bytes
 
-    def run(self, sql, params, role, request_id):
-        self.run_calls.append((sql, params, role, request_id))
+    def run(self, sql, params, role, request_id, scope=None):
+        self.run_calls.append((sql, params, role, request_id, scope))
         r = self.results.pop(0) if self.results else ExecResult(["n"], [{"n": 1}], self.dry_bytes)
         if isinstance(r, Exception):
             raise r

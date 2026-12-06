@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 from nl2sql import AgentConfig, NL2SQLAgent, from_env
@@ -23,15 +24,31 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-embeddings", action="store_true", help="lexical-only retrieval (skip Ollama embeddings)")
     ap.add_argument("--narrate", action="store_true", help="add an LLM-written summary")
     ap.add_argument("--audit-log", help="append JSONL audit events to this file")
+    ap.add_argument("--audit-bq", action="store_true",
+                    help="write audit rows to {ops}.nl2sql_audit as the audit-writer identity (fail-closed)")
     ap.add_argument("--json", action="store_true", help="print the full Answer as JSON")
     a = ap.parse_args(argv)
 
     cfg = from_env(load_config())
     llm = OllamaLLM(cfg)
-    agent = NL2SQLAgent(load(), cfg, llm, BigQueryExecutor(cfg),
+    model = load()
+    if a.audit_bq:
+        from nl2sql.executor import principal_client
+        from nl2sql.hooks import BigQueryAudit
+        sa = os.environ.get("NL2SQL_AUDIT_PRINCIPAL", "nl2sql-audit-writer")
+        audit = BigQueryAudit(principal_client(cfg, sa), f"{cfg.cfg.ops}.nl2sql_audit")
+    else:
+        audit = JsonlAudit(a.audit_log) if a.audit_log else NullAudit()
+    if os.environ.get("NL2SQL_REQUIRE_AUDIT", "0") in ("1", "true", "yes") and not audit.durable:
+        print("NL2SQL_REQUIRE_AUDIT is set but no durable audit sink is configured "
+              "(use --audit-bq or --audit-log)", file=sys.stderr)
+        return 2
+    if not cfg.per_role_identities:
+        print("warning: NL2SQL_PER_ROLE_IDENTITIES is off; every role runs as one identity, so BigQuery "
+              "cannot enforce role separation", file=sys.stderr)
+    agent = NL2SQLAgent(model, cfg, llm, BigQueryExecutor(cfg, model=model),
                         embedder=None if a.no_embeddings else llm.embedder(),
-                        audit=JsonlAudit(a.audit_log) if a.audit_log else NullAudit(),
-                        agent_cfg=AgentConfig(mode=a.mode, narrate=a.narrate))
+                        audit=audit, agent_cfg=AgentConfig(mode=a.mode, narrate=a.narrate))
     ans = agent.answer(a.question, a.role, vendor_scope=a.scope)
     if a.json:
         from dataclasses import asdict

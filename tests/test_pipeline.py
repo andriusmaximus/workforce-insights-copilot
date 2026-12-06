@@ -113,3 +113,18 @@ def test_real_dimension_files_clean(name):
     df = pa.parquet.read_table(path).to_pandas()
     out, stats = staging.clean_dimension(name, df, NOW)
     assert stats["rows_out"] == stats["rows_in"] > 0
+
+
+def test_marts_refresh_in_place_so_policies_survive():
+    """CREATE OR REPLACE drops row policies and tags (measured), so each mart builds into a throwaway
+    table and the live one is only ever refreshed by DML."""
+    for m in steps.MARTS:
+        sql = (ROOT / "sql" / "marts" / f"{m}.sql").read_text()
+        out = steps.retarget_build_sql(sql, m)
+        assert f"{{curated}}._build_{m}`" in out and out.count("CREATE OR REPLACE TABLE") == 1
+        assert out.replace(f"_build_{m}", m) == sql                  # nothing else changed
+    r = steps.refresh_sql("mart_vendor_weekly")
+    assert r.startswith("BEGIN TRANSACTION") and r.rstrip().endswith("COMMIT TRANSACTION;")
+    assert "DELETE FROM `{curated}.mart_vendor_weekly` WHERE TRUE" in r and "CREATE OR REPLACE" not in r
+    with pytest.raises(ValueError):
+        steps.retarget_build_sql("SELECT 1", "x")

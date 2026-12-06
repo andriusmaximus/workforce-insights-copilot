@@ -4,7 +4,7 @@
         -> raw load (dimensions | timesheets | task_logs) -> dq_raw
         -> staging (dimensions | timesheets | task_logs)  -> dq_staging
         -> fct_timesheet -> (5 marts in parallel)
-        -> publish_semantic (column descriptions) -> dq_curated
+        -> publish_semantic (column descriptions) -> enforce_access (policy tags, row policies, grants) -> dq_curated
 
 No schedule: the synthetic feed is finite (2024-01-01..2026-01-22), so the DAG is triggered by hand.
 Single day : {"full_history": false} loads the files for the logical date.
@@ -103,6 +103,10 @@ def workforce_daily():
     def publish_semantic(w: dict, run_id=None):
         steps.publish_semantic(load_config(), run_id, _window(w)[1])
 
+    @task
+    def enforce_access(w: dict, run_id=None):
+        steps.enforce_access(load_config(), run_id, _window(w)[1])
+
     init = init_warehouse()
     w = resolve_window()
     dq_raw = dq.override(task_id="dq_raw")("raw", w)
@@ -112,7 +116,7 @@ def workforce_daily():
     base = mart.override(task_id=steps.MARTS_BASE)(steps.MARTS_BASE, w)
     others = [mart.override(task_id=m)(m, w) for m in steps.MARTS if m != steps.MARTS_BASE]
 
-    init >> w >> raw(w) >> dq_raw >> stage(w) >> dq_staging >> base >> others >> publish_semantic(w) >> dq_curated
+    init >> w >> raw(w) >> dq_raw >> stage(w) >> dq_staging >> base >> others >> publish_semantic(w) >> enforce_access(w) >> dq_curated
 
 
 workforce_daily()

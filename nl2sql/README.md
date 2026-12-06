@@ -65,16 +65,18 @@ surface every reading; the default is stated in `assumptions`. Gold-set question
 
 ## Known limits (read before trusting)
 
-- Guardrails are **defence in depth**. Authoritative enforcement (BigQuery row access policies, policy
-  tags, one principal per role, audit table) is component 4. Queries run as the read-only service
-  account when `NL2SQL_IMPERSONATE_SA` is set (`nl2sql/setup_reader_sa.sh`, then
-  `python -m nl2sql.verify_reader`); `NL2SQL_REQUIRE_READER_SA=1` refuses to run as the caller.
-  Without it the executor uses your own ADC, which is not read-only.
+- Guardrails are **defence in depth**. Authoritative enforcement is the data layer (component 4): one service
+  account per role and vendor scope (`nl2sql/setup_principals.sh`), column policy tags, row access policies and
+  table grants applied by `python -m semantic.enforce --apply`. Turn it on with `NL2SQL_PER_ROLE_IDENTITIES=1`.
+  Without it the executor uses a single identity (`NL2SQL_IMPERSONATE_SA`, or your own ADC, which is not
+  read-only) and the CLI warns that BigQuery cannot separate roles. See `docs/security_privacy_note.md`.
 - `vendor_manager` row scope is injected by the guardrails from a caller-supplied `--scope`; the
   caller must derive it from a trusted identity, not from user text.
 - Join keys are checked at table-pair level (declared join exists), not key-by-key.
 - Metric verification is syntactic (formula present in the AST), not semantic equivalence.
-- Audit logging is best-effort here (`hooks.py`); component 4 should make it fail-closed.
+- Audit is fail-closed (`hooks.py`): a `started` row is written before every query and a `completed` row after;
+  failure to write either stops the query or withholds the result. Use `--audit-bq` (and `NL2SQL_REQUIRE_AUDIT=1`)
+  for a durable sink; the default sink records nothing.
 - BigQuery bills at least 10 MB per table, so the 100 MB dry-run cap leaves little room for wide joins.
 
 ## Tests

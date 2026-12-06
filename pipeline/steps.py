@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -125,11 +127,70 @@ def stage_task_logs(cfg: Config, run_id: str, date_from: date, date_to: date) ->
 
 
 # --------------------------------------------------------------------------- marts / dq
+def retarget_build_sql(sql: str, name: str) -> str:
+    """Point a mart's `CREATE OR REPLACE TABLE {curated}.<name>` at a throwaway `_build_<name>` table.
+    Only that one statement changes; the SELECT (and its partition/cluster clauses) is untouched."""
+    pat = re.compile(r"(CREATE OR REPLACE TABLE\s+`\{curated\}\.)" + re.escape(name) + "`")
+    out, n = pat.subn(lambda m: f"{m.group(1)}_build_{name}`", sql, count=1)
+    if n != 1:
+        raise ValueError(f"marts/{name}.sql: expected one CREATE OR REPLACE TABLE {{curated}}.{name}")
+    return out
+
+
+def refresh_sql(name: str) -> str:
+    """Swap new data into the live table without replacing it. CREATE OR REPLACE would drop the row
+    access policies and policy tags (measured), leaving a fail-open window; DELETE + INSERT keeps
+    policies, tags and grants. The transaction means readers see the old or the new data, never half."""
+    return (f"BEGIN TRANSACTION;\n"
+            f"DELETE FROM `{{curated}}.{name}` WHERE TRUE;\n"
+            f"INSERT INTO `{{curated}}.{name}` SELECT * FROM `{{curated}}._build_{name}`;\n"
+            f"COMMIT TRANSACTION;")
+
+
+def _columns(cfg: Config, table: str) -> list[tuple[str, str]] | None:
+    from google.api_core.exceptions import NotFound
+    try:
+        return [(f.name, f.field_type) for f in bq.client(cfg).get_table(table).schema]
+    except NotFound:
+        return None
+
+
 def build_mart(cfg: Config, name: str, run_id: str, logical_date: date) -> None:
-    """Marts are small, so each run fully rebuilds them (CREATE OR REPLACE ... AS SELECT)."""
-    bq.run_sql_file(cfg, f"marts/{name}.sql")
+    """Build the mart into `_build_<name>`, then create the live table once (COPY keeps partitioning and
+    clustering) and afterwards refresh it in place. A schema change falls back to drop + copy; the policy
+    step must then be re-run, and until it is the table has no grants (fail-closed)."""
+    sql = retarget_build_sql((cfg.sql_dir / f"marts/{name}.sql").read_text(), name)
+    bq.run_sql(cfg, sql)
+    live, build = f"{cfg.curated}.{name}", f"{cfg.curated}._build_{name}"
+    have = _columns(cfg, live)
+    if have is None:
+        bq.run_sql(cfg, f"CREATE TABLE `{live}` COPY `{build}`;")
+    elif have != _columns(cfg, build):
+        bq.run_sql(cfg, f"DROP TABLE `{live}`;\nCREATE TABLE `{live}` COPY `{build}`;")
+    else:
+        bq.run_sql(cfg, refresh_sql(name))
+    bq.run_sql(cfg, f"DROP TABLE IF EXISTS `{build}`;")
     rows = bq.scalar(cfg, f"SELECT COUNT(*) FROM `{{curated}}.{name}`")
     _audit(cfg, run_id, logical_date, "build_mart", [{"table": f"curated.{name}", "rows_out": rows}])
+
+
+def enforce_access(cfg: Config, run_id: str, logical_date: date) -> None:
+    """Apply the data-layer policy (tags, row policies, table grants) and fail if live state differs from it.
+    Needs WF_ADMIN_PRINCIPALS (IAM members that keep full access, e.g. the pipeline identity). Without it the
+    step is skipped loudly: readers then simply have no table grants, so nothing is exposed."""
+    from semantic import enforce, load
+    admins = [a.strip() for a in os.environ.get("WF_ADMIN_PRINCIPALS", "").split(",") if a.strip()]
+    if not admins:
+        print("WARNING: WF_ADMIN_PRINCIPALS not set; access policies NOT applied", flush=True)
+        return
+    vendors = [v.strip() for v in os.environ.get("WF_SCOPE_VENDORS", "V001,V002").split(",") if v.strip()]
+    pl = enforce.plan(load(), cfg, vendors, admins)
+    enforce.apply(cfg, pl)
+    drift = enforce.check(cfg, pl)
+    _audit(cfg, run_id, logical_date, "enforce_access", [{"table": "curated.*", "rows_out": len(pl.row_policies),
+                                                          "drift": len(drift)}])
+    if drift:
+        raise RuntimeError("access policy drift after apply: " + "; ".join(drift[:5]))
 
 
 def publish_semantic(cfg: Config, run_id: str, logical_date: date) -> None:

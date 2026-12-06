@@ -48,6 +48,7 @@ def main() -> None:
         if m != steps.MARTS_BASE:
             steps.build_mart(cfg, m, run_id, d_to)
     steps.publish_semantic(cfg, run_id, d_to)
+    steps.enforce_access(cfg, run_id, d_to)      # tags, row policies, grants (marts refresh in place)
     steps.run_dq(cfg, "curated", run_id, d_from, d_to)
     print("done")
 

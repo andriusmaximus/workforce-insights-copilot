@@ -32,6 +32,7 @@ class NL2SQLConfig:
     seed: int = 7
     reader_sa: str | None = None                  # service account to impersonate for BigQuery (read-only)
     require_reader_sa: bool = False               # refuse to run as the caller's own identity
+    per_role_identities: bool = False             # run each role (and vendor scope) as its own service account
     scope_param: str = "wf_scope"                 # query parameter carrying the row-scope value
     extra: dict = field(default_factory=dict)
 
@@ -63,4 +64,5 @@ def from_env(cfg: Config) -> NL2SQLConfig:
         request_timeout=float(e.get("NL2SQL_REQUEST_TIMEOUT", 600)),
         seed=_int("NL2SQL_SEED", 7),
         reader_sa=e.get("NL2SQL_IMPERSONATE_SA") or None,
-        require_reader_sa=e.get("NL2SQL_REQUIRE_READER_SA", "0") in ("1", "true", "yes"))
+        require_reader_sa=e.get("NL2SQL_REQUIRE_READER_SA", "0") in ("1", "true", "yes"),
+        per_role_identities=e.get("NL2SQL_PER_ROLE_IDENTITIES", "0") in ("1", "true", "yes"))

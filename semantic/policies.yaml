@@ -1,10 +1,31 @@
-# Declarative input for BigQuery policy tags / row-access policies. Enforcement lives at the data
-# layer (TASK.md:35); this file only records the intent so the two cannot silently diverge.
+# Declarative input for BigQuery policy tags, row-access policies and table grants. Enforcement lives
+# at the data layer (TASK.md:35); this file records the intent so the two cannot silently diverge.
+# `python -m semantic.enforce` turns it into the BigQuery state; the agent only mirrors it in guardrails.
+#
+# principal: service-account id each role's queries run as. `{scope}` is replaced by the lower-cased,
+# validated row-scope value (vendor id), so every vendor_manager scope is its own identity: a row
+# access policy cannot see the caller's per-request scope, only the identity.
 roles:
   exec:
     max_sensitivity: confidential
+    principal: nl2sql-exec
   analyst:
     max_sensitivity: pseudonymous
+    principal: nl2sql-analyst
   vendor_manager:
     max_sensitivity: internal
     row_scope: {dimension: vendor}   # entities without this dimension are denied
+    principal: nl2sql-vm-{scope}
+
+# Policy-tag taxonomy. A column whose sensitivity is listed here gets that tag; roles reach a tag when
+# their max_sensitivity ranks at or above it (SENSITIVITY_ORDER in model.py). Columns below `confidential`
+# are untagged. Masking (hash/redact) is not realised: such columns are blocked (see nl2sql/README.md).
+taxonomy:
+  name: wf_sensitivity
+  tags: [confidential, pseudonymous]
+
+# Principals that must keep full access to curated data (pipeline, DQ, publish, validate --bq). They are
+# supplied at apply time (--admins or WF_ADMIN_PRINCIPALS, e.g. "user:me@x.com,serviceAccount:wf-pipeline@...")
+# because they differ per environment. A row access policy hides every row from principals it does not
+# name, so omitting them would silently empty the pipeline's own reads.
+scope_id_pattern: '^V\d{3}$'

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import yaml
 
-from semantic.model import (Column, Dimension, Entity, Example, Join, Metric, Role,
-                            SemanticModel)
+from semantic.model import (DEFAULT_SCOPE_PATTERN, Column, Dimension, Entity, Example, Join, Metric,
+                            Role, SemanticModel, Taxonomy)
 
 DEFAULT_DIR = Path(__file__).resolve().parent
 
@@ -57,9 +57,13 @@ def load(path: str | Path | None = None) -> SemanticModel:
                        keys=tuple((k["left"], k["right"]) for k in j["keys"]),
                        cardinality=j["cardinality"], rollup=j.get("rollup"))
                   for j in raw_j["joins"])
+    pat = raw_p.get("scope_id_pattern") or DEFAULT_SCOPE_PATTERN
     roles = {n: Role(name=n, max_sensitivity=s["max_sensitivity"],
-                     row_scope_dimension=(s.get("row_scope") or {}).get("dimension"))
+                     row_scope_dimension=(s.get("row_scope") or {}).get("dimension"),
+                     principal=s.get("principal"), scope_pattern=pat)
              for n, s in raw_p["roles"].items()}
+    tx = raw_p.get("taxonomy")
+    taxonomy = Taxonomy(name=tx["name"], tags=tuple(tx["tags"])) if tx else None
     examples = tuple(Example(question=x["question"], metric=x["metric"],
                              group_by=tuple(x.get("group_by") or ()), order=x.get("order"),
                              limit=x.get("limit"))
@@ -67,4 +71,4 @@ def load(path: str | Path | None = None) -> SemanticModel:
     return SemanticModel(entities=entities, dimensions=dimensions, metrics=metrics, joins=joins,
                          roles=roles, examples=examples,
                          ambiguous_terms=dict(raw_m.get("ambiguous_terms") or {}),
-                         restricted=restricted)
+                         restricted=restricted, taxonomy=taxonomy)

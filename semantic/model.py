@@ -94,11 +94,33 @@ class Join:
     rollup: dict | None = None
 
 
+DEFAULT_SCOPE_PATTERN = r"^V\d{3}$"
+
+
 @dataclass(frozen=True)
 class Role:
     name: str
     max_sensitivity: str
     row_scope_dimension: str | None = None
+    principal: str | None = None      # service-account id; may contain {scope}
+    scope_pattern: str = DEFAULT_SCOPE_PATTERN
+
+    def principal_for(self, scope: str | None) -> str:
+        """Service-account id this role runs as. Scoped roles need a scope that matches the id pattern:
+        it ends up in an identity name and in policy DDL, so it must never be free text."""
+        if not self.principal:
+            raise ValueError(f"role {self.name!r} has no principal")
+        if "{scope}" not in self.principal:
+            return self.principal
+        if not scope or not re.fullmatch(self.scope_pattern, scope):
+            raise ValueError(f"role {self.name!r} needs a valid scope id")
+        return self.principal.replace("{scope}", scope.lower())
+
+
+@dataclass(frozen=True)
+class Taxonomy:
+    name: str
+    tags: tuple[str, ...]             # sensitivity levels that get a policy tag
 
 
 @dataclass(frozen=True)
@@ -124,6 +146,7 @@ class SemanticModel:
     examples: tuple[Example, ...]
     ambiguous_terms: dict[str, dict]
     restricted: dict[str, dict[str, Column]]
+    taxonomy: Taxonomy | None = None
     _index: dict[str, frozenset[str]] = field(default_factory=dict, repr=False, compare=False)
 
     # ---- metric lookup -------------------------------------------------------------------

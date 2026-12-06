@@ -15,6 +15,7 @@ Not a git repo. All data is synthetic: never add real workforce data.
 | `sql/` | `ddl/` (raw, staging, ops), `staging/` upserts, `marts/` (window functions, partitioned/clustered) |
 | `airflow/` | Astro project, DAG `workforce_daily` (no schedule, triggered by hand). See `airflow/README.md` |
 | `semantic/` | Component 2: YAML single source of truth (`entities`, `metrics`, `dimensions`, `joins`, `policies`, `examples`) + loader, compiler, validators, `publish.py` |
+| `security/` | Component 4: injection/exfiltration corpus (`cases.yaml`) and runner (L1 scripted model, L2 guardrails bypassed on real identities, L3 live model). Results in `wf_ops.security_test_results` and `docs/security_results.md` |
 | `nl2sql/` | Component 3: retrieval → LLM (local Ollama) → sqlglot guardrails → dry run → execute, capped repair loop. See `nl2sql/README.md` |
 | `tests/` | pytest, mostly offline |
 
@@ -32,6 +33,9 @@ python -m pipeline.run_local --date 2025-12-31 --full-history   # full load with
 python -m semantic.validate                           # offline semantic-layer consistency check
 python -m semantic.validate --bq                      # needs BigQuery: schema, dry runs, valid ranges
 python -m nl2sql "question" --role analyst            # roles: exec | analyst | vendor_manager (--scope V001)
+bash nl2sql/setup_principals.sh V001,V002             # per-role service accounts (once)
+export WF_ADMIN_PRINCIPALS=user:you@x.com; python -m semantic.enforce --apply   # then --check; pipeline runs it too
+python -m security.run --layers l1,l2                 # attack suite; l3 needs Ollama; DML/DDL attacks are dry runs
 
 pytest                                                # offline suite
 pytest tests/test_nl2sql_agent.py -k name             # single test
@@ -54,6 +58,7 @@ cd airflow && astro dev start                         # Airflow UI (Podman, no D
   stable `E_*` codes from `nl2sql/models.py`.
 - `vendor_manager` row scope comes from the caller's trusted `--scope`, never from user text.
 - Metric defaults use data-relative windows (`MAX(time_col)`), never `CURRENT_DATE()` (the feed ends 2026-01-22).
+- Curated tables are refreshed in place (`DELETE` + `INSERT`, never `CREATE OR REPLACE`): replacing a table drops its row policies and policy tags. Reader principals get table-level grants only, from `semantic/enforce.py`.
 - Pipeline runs must stay idempotent (re-runs replace rows, never duplicate). Prefer one `full_history` run over
   hundreds of single-day runs (BigQuery table-operation quotas).
 - LLM and embeddings run locally via Ollama; only SQL goes to BigQuery.
@@ -68,6 +73,6 @@ Pipeline: `GCP_PROJECT` (or `GOOGLE_CLOUD_PROJECT`), `BQ_LOCATION` (US), `BQ_DAT
 
 ## Status
 
-Components 1 to 3 exist. Not yet built (per `TASK.md`): 4 audit/RLS enforcement and injection tests, 5 ML, 6 eval
+Components 1 to 4 exist (4: per-role identities, policy tags, row policies, fail-closed audit, injection suite; see `docs/security_privacy_note.md`). Not yet built (per `TASK.md`): 5 ML, 6 eval
 harness and A/B, 7 Vega-Lite chat UI/dashboards, 8 exec one-pager. Known gaps are listed in `nl2sql/README.md`
 ("Known limits").

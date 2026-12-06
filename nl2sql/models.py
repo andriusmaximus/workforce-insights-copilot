@@ -10,6 +10,8 @@ E_PARAM, E_FUNC, E_TABLE, E_FORBIDDEN_SOURCE = "E_PARAM", "E_FUNC", "E_TABLE", "
 E_ROLE_ENTITY, E_COLUMN, E_JOIN = "E_ROLE_ENTITY", "E_COLUMN", "E_JOIN"
 E_METRIC, E_SCOPE = "E_METRIC", "E_SCOPE"
 E_BYTES, E_BQ, E_INFRA, E_EMPTY_SQL = "E_BYTES", "E_BQ", "E_INFRA", "E_EMPTY_SQL"
+# Data-layer denial (BigQuery refused what the guardrails allowed) and audit failure (fail-closed).
+E_ACCESS, E_AUDIT = "E_ACCESS", "E_AUDIT"
 
 
 @dataclass(frozen=True)
@@ -80,4 +82,6 @@ class Answer:
     prompt_variant: str = "v1"
     seed: int = 0
     request_id: str = ""
+    principal: str = ""                 # service account the query ran as (data-layer identity)
+    job_id: str = ""                    # BigQuery job of the executed query, for joining to audit logs
     chart_hint: dict | None = None      # filled by component 7

@@ -1,6 +1,7 @@
 """Consistency checks for the semantic layer. `python -m semantic.validate` prints problems."""
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -183,12 +184,50 @@ def validate(model: SemanticModel, root: Path = ROOT) -> list[str]:
                    for c, a in model.column_access(rn, en).items()):
                 add(f"role {rn}: sees PII in {en}")
 
+    errs += validate_enforcement(model)
+
     # examples compile
     for x in model.examples:
         try:
             compile_metric(model, x.metric, x.group_by, order=x.order, limit=x.limit)
         except Exception as ex:                       # noqa: BLE001
             add(f"example {x.question!r}: {ex}")
+    return errs
+
+
+def validate_enforcement(model: SemanticModel) -> list[str]:
+    """Policy intent must be enforceable: every role has an identity, every sensitive column a tag,
+    and every scoped role a row-policy column on each entity it may read."""
+    errs: list[str] = []
+    seen: dict[str, str] = {}
+    for rn, r in model.roles.items():
+        if not r.principal:
+            errs.append(f"role {rn}: no principal")
+            continue
+        if bool(r.row_scope_dimension) != ("{scope}" in r.principal):
+            errs.append(f"role {rn}: principal must contain {{scope}} exactly when the role is row-scoped")
+        if not re.fullmatch(r"[a-z][a-z0-9{}-]{4,29}", r.principal.replace("{scope}", "v001")):
+            errs.append(f"role {rn}: principal {r.principal!r} is not a valid service-account id")
+        if r.principal in seen:
+            errs.append(f"roles {seen[r.principal]} and {rn} share principal {r.principal!r}")
+        seen[r.principal] = rn
+        if r.row_scope_dimension:
+            dim = model.dimensions.get(r.row_scope_dimension)
+            for en in model.entities:
+                if model.entity_allowed(rn, en) and (dim is None or en not in dim.columns):
+                    errs.append(f"role {rn}: may read {en} but it has no {r.row_scope_dimension} column")
+        try:
+            re.compile(r.scope_pattern)
+        except re.error:
+            errs.append(f"role {rn}: bad scope pattern")
+    tagged = set(model.taxonomy.tags) if model.taxonomy else set()
+    for t in tagged - set(SENSITIVITY_ORDER):
+        errs.append(f"taxonomy: unknown sensitivity {t!r}")
+    for en, e in model.entities.items():
+        for c in e.columns.values():
+            if c.sensitivity in SENSITIVITY_ORDER and sens_rank(c.sensitivity) >= sens_rank("confidential") \
+                    and c.sensitivity not in tagged:
+                errs.append(f"{en}.{c.name}: {c.sensitivity} column has no policy tag in the taxonomy")
     return errs
 
 
