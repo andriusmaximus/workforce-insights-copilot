@@ -1,0 +1,17 @@
+# Scenario parameters for the dollar estimate. These are ASSUMPTIONS, not measurements: the data is
+# synthetic and nothing here has been validated against a real automation project.
+# KPI/dollar logic itself lives in ml/savings.py and the semantic layer; only knobs live here.
+version: 1
+automation:
+  automatable_fraction: {low: 0.30, base: 0.50, high: 0.70}   # share of candidate-task time that can be automated
+  realization_factor:   {low: 0.60, base: 0.75, high: 0.90}   # share of freed hours that becomes real cost reduction
+  implementation_cost_usd: 40000                              # one-off cost per role/seniority automated
+  min_candidate_share: 0.10                                   # ignore roles with less candidate work than this
+bootstrap: {n: 200, seed: 7, low_pct: 10, high_pct: 90}
+drift:
+  tolerance_pct: 0.02          # sustained billed-vs-rate-card variance above this is "drift"
+  cusum_slack_pct: 0.005
+  cusum_alarm: 0.05
+  min_active_workers: 5        # vendor-weeks with fewer workers are too noisy to score
+forecast: {horizon_weeks: 13, level_weeks: 8}
+anomaly: {min_weeks: 8, ratio_threshold: 1.8}

@@ -12,3 +12,5 @@ pyyaml
 sqlglot
 # NL2SQL agent (component 3)
 numpy
+# ML for savings (component 5); pinned minor because KMeans output varies across versions
+scikit-learn>=1.9,<1.10

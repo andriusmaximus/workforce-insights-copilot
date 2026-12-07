@@ -17,3 +17,13 @@ joins:
     keys: [{left: cost_center_id, right: cost_center_id}, {left: week_start, right: month_start}]
     cardinality: many_to_one
     rollup: {side: left, expr: "DATE_TRUNC(week_start, MONTH)"}
+  - name: drift_to_recovery
+    left: ml_vendor_drift
+    right: ml_drift_recovery
+    keys: [{left: vendor_id, right: vendor_id}]
+    cardinality: one_to_one
+  - name: drift_to_forecast
+    left: ml_vendor_drift
+    right: ml_spend_forecast
+    keys: [{left: vendor_id, right: vendor_id}]
+    cardinality: one_to_many

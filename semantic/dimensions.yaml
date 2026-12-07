@@ -2,7 +2,9 @@
 dimensions:
   vendor:
     description: Vendor id.
-    columns: {fct_timesheet: vendor_id, mart_vendor_weekly: vendor_id, mart_attrition_monthly: vendor_id}
+    columns: {fct_timesheet: vendor_id, mart_vendor_weekly: vendor_id, mart_attrition_monthly: vendor_id,
+              ml_vendor_drift: vendor_id, ml_spend_forecast: vendor_id, ml_drift_recovery: vendor_id,
+              ml_anomalies: vendor_id}
   vendor_name:
     description: Vendor display name.
     columns: {mart_vendor_weekly: vendor_name, mart_attrition_monthly: vendor_name}
@@ -14,7 +16,7 @@ dimensions:
     columns: {mart_cost_center_monthly: cost_center_name}
   department:
     description: Department.
-    columns: {mart_cost_center_monthly: department, mart_task_features: department}
+    columns: {mart_cost_center_monthly: department, mart_task_features: department, ml_task_clusters: department}
   region:
     description: Region.
     columns: {mart_cost_center_monthly: region}
@@ -32,13 +34,22 @@ dimensions:
     columns: {mart_tenure_cohorts: months_since_start}
   task:
     description: Task type id.
-    columns: {mart_task_features: task_id}
+    columns: {mart_task_features: task_id, ml_task_clusters: task_id}
   task_name:
     description: Task name.
-    columns: {mart_task_features: task_name}
+    columns: {mart_task_features: task_name, ml_task_clusters: task_name}
   worker_role:
-    description: Worker role (job family). Only on fct_timesheet, so metrics with a variant there can group by it.
-    columns: {fct_timesheet: worker_role}
+    description: Worker role (job family). On fct_timesheet (metrics with a variant there can group by it) and the ML savings tables.
+    columns: {fct_timesheet: worker_role, ml_role_automation: worker_role, ml_automation_savings: worker_role}
   seniority:
     description: Worker seniority.
-    columns: {fct_timesheet: seniority}
+    columns: {fct_timesheet: seniority, ml_role_automation: seniority, ml_automation_savings: seniority}
+  cluster_label:
+    description: Automation cluster name (repetitive-structured, complex-judgement, coordination-heavy, semi-structured).
+    columns: {ml_task_clusters: cluster_label}
+  drift_severity:
+    description: Rate-card drift severity (low, medium, high).
+    columns: {ml_vendor_drift: severity}
+  forecast_week:
+    description: Future week a forecast row refers to.
+    columns: {ml_spend_forecast: forecast_week}

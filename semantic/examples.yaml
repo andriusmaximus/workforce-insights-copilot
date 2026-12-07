@@ -20,3 +20,19 @@ examples:
     group_by: [cost_center, cost_center_name]
     order: desc
     limit: 10
+
+  - question: Which roles could be automated and how much would it save per month?
+    metric: est_automation_savings_monthly_usd
+    group_by: [worker_role]
+    order: desc
+    limit: 10
+  - question: Which vendors are billing above their rate card and by how much?
+    metric: drift_overbilled_usd_13w
+    group_by: [vendor]
+    order: desc
+    limit: 10
+  - question: Which task types are automation candidates?
+    metric: automation_candidate_task_count
+    group_by: [task, task_name]
+    order: desc
+    limit: 15

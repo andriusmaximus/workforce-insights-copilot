@@ -37,7 +37,22 @@ def _outputs(select: exp.Select, ctes: dict[str, exp.Select]) -> dict[str, exp.E
     return out
 
 
+def ddl_outputs(root: Path, entity: str) -> dict[str, exp.Expression | None] | None:
+    """Output columns of an entity written by Python (component 5): the CREATE TABLE column list in sql/ddl/ml.sql."""
+    path = root / "sql" / "ddl" / "ml.sql"
+    if not path.exists():
+        return None
+    for stmt in sqlglot.parse(expand_tokens(path.read_text(), DUMMY), read=DIALECT):
+        if isinstance(stmt, exp.Create) and stmt.this is not None and getattr(stmt.this.this, "name", None) == entity:
+            return {c.name: None for c in stmt.this.expressions if isinstance(c, exp.ColumnDef)}
+    return None
+
+
 def mart_outputs(root: Path, entity: str) -> dict[str, exp.Expression | None]:
+    if not (root / "sql" / "marts" / f"{entity}.sql").exists():
+        ddl = ddl_outputs(root, entity)
+        if ddl is not None:
+            return ddl
     sql = expand_tokens((root / "sql" / "marts" / f"{entity}.sql").read_text(), DUMMY)
     stmt = sqlglot.parse_one(sql, read=DIALECT)
     sel = stmt.expression if isinstance(stmt, exp.Create) else stmt

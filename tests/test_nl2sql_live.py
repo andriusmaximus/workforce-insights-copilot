@@ -66,11 +66,13 @@ def _agent(**kw):
 
 
 def test_dry_run_cost_cap_stops_before_execution():
-    agent, ex, cfg = _agent(cfg_over={"dryrun_max_bytes": 1, "max_retries": 0})
+    agent, ex, cfg = _agent(cfg_over={"dryrun_max_bytes": 1, "max_retries": 2})
     ran = []
     real_run = ex.run
     ex.run = lambda *a, **k: (ran.append(1), real_run(*a, **k))[1]      # must never be called
-    ans = agent.answer("Which vendor has the highest cost per productive hour recently?", "analyst")
+    # Use a query whose dry-run estimate is non-zero: BigQuery reports 0 bytes for the windowed
+    # mart_vendor_weekly queries, which a 1-byte cap can never trip on.
+    ans = agent.answer("Which roles could be automated and how much would it save per month?", "analyst")
     assert ans.status == "failed" and ans.error_kind == "E_BYTES" and not ran, ans.attempts[-1].messages
 
 
@@ -112,3 +114,22 @@ def test_ab_arms_run_and_report_comparable_fields(mode):
     assert ans.status in ("ok", "failed")                         # bypass may legitimately fail
     print(f"\n[{mode}] status={ans.status} attempts={len(ans.attempts)} tokens={ans.in_tokens}+"
           f"{ans.out_tokens} latency={ans.latency_s:.1f}s sql={ans.sql[:160]!r}")
+
+
+# ---- component 5 (ML tables) -------------------------------------------------------------------
+def test_analyst_gets_automation_savings_by_role():
+    agent, ex, cfg = _agent()
+    ans = agent.answer("Which roles could be automated and how much would it save per month?", "analyst")
+    assert ans.status == "ok", (ans.error_kind, ans.attempts[-1].messages)
+    assert "ml_automation_savings" in ans.sql and ans.rows
+
+
+def test_vendor_manager_sees_only_own_drift_rows_and_is_denied_role_tables():
+    agent, ex, cfg = _agent()
+    ans = agent.answer("Which vendors are billing above their rate card and by how much?", "vendor_manager",
+                       vendor_scope="V004")
+    assert ans.status == "ok", (ans.error_kind, ans.attempts[-1].messages)
+    assert "@wf_scope" in ans.sql and {r["vendor_id"] for r in ans.rows if "vendor_id" in r} <= {"V004"}
+    denied = agent.answer("Which roles could be automated and how much would it save per month?",
+                          "vendor_manager", vendor_scope="V004")
+    assert denied.status != "ok" and not denied.rows

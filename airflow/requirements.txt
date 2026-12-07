@@ -4,3 +4,4 @@ pyarrow
 db-dtypes
 pyyaml
 google-cloud-datacatalog
+scikit-learn>=1.9,<1.10

@@ -5,6 +5,7 @@ x-project-mounts: &project-mounts
   - ../pipeline:/opt/project/pipeline:ro
   - ../sql:/opt/project/sql:ro
   - ../semantic:/opt/project/semantic:ro
+  - ../ml:/opt/project/ml:ro
   - ../data:/opt/project/data:ro
   - ${HOME}/.config/gcloud:/opt/gcloud:ro
 

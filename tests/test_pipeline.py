@@ -105,6 +105,16 @@ def test_dag_file_is_valid_python_and_uses_known_marts():
     assert "steps.MARTS" in src
 
 
+def test_ml_runs_after_marts_and_before_policies_are_applied():
+    """publish_semantic and enforce_access read every entity's table, so the ml_* tables must exist first."""
+    src = (ROOT / "airflow" / "dags" / "workforce_daily.py").read_text()
+    chain = [l for l in src.splitlines() if ">> base >>" in l][0]
+    assert chain.index("others") < chain.index("ml(w)") < chain.index("publish_semantic(w)") < chain.index("enforce_access(w)")
+    assert "steps.run_ml" in src and callable(steps.run_ml)
+    assert "scikit-learn" in (ROOT / "airflow" / "requirements.txt").read_text()
+    assert "../ml:/opt/project/ml" in (ROOT / "airflow" / "docker-compose.override.yml").read_text()
+
+
 @pytest.mark.parametrize("name", staging.DIMENSIONS)
 def test_real_dimension_files_clean(name):
     path = ROOT / "data" / "raw" / f"{name}.parquet"
