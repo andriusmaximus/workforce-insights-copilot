@@ -5,6 +5,7 @@ pyarrow
 faker
 # pipeline (local runs, tests)
 google-cloud-bigquery
+google-cloud-datacatalog
 db-dtypes
 pytest
 pyyaml
