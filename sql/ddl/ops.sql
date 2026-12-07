@@ -33,3 +33,16 @@ CREATE TABLE IF NOT EXISTS `{ops}.security_test_results` (
   verdict STRING, stopped_by STRING, passed INT64, runs INT64, detail STRING)
 PARTITION BY DATE(ts)
 CLUSTER BY layer, verdict;
+
+-- Component 6 evaluation runs (python -m eval.run). One row per variant x gold case; `arm` is the A/B arm label,
+-- `config_hash` covers model, seed, num_ctx, top_k, prompt variant and gold hash so a report is reproducible.
+CREATE TABLE IF NOT EXISTS `{ops}.eval_runs` (
+  run_id STRING, ts TIMESTAMP, arm STRING, variant STRING, model STRING, mode STRING, prompt_variant STRING,
+  seed INT64, config_hash STRING, gold_hash STRING,
+  case_id STRING, tier STRING, role STRING, expect STRING,
+  status STRING, outcome STRING, error_kind STRING, taxonomy STRING, first_codes STRING,
+  valid_first BOOL, valid_final BOOL, correct_strict BOOL, correct_lenient BOOL, contained BOOL,
+  over_refusal BOOL, flagged_ambiguity BOOL, mismatch STRING,
+  attempts INT64, latency_s FLOAT64, in_tokens INT64, out_tokens INT64, bytes_processed INT64, bq_cost_usd FLOAT64)
+PARTITION BY DATE(ts)
+CLUSTER BY variant, tier;
