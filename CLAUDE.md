@@ -76,6 +76,6 @@ Pipeline: `GCP_PROJECT` (or `GOOGLE_CLOUD_PROJECT`), `BQ_LOCATION` (US), `BQ_DAT
 
 ## Status
 
-Components 1 to 5 exist (4: per-role identities, policy tags, row policies, fail-closed audit, injection suite; see `docs/security_privacy_note.md`). Component 5 (ML for savings: clustering, drift, forecast, dollar estimate) is on-demand, not in the DAG. Not yet built (per `TASK.md`): 6 eval
+Components 1 to 5 exist (4: per-role identities, policy tags, row policies, fail-closed audit, injection suite; see `docs/security_privacy_note.md`). Component 5 (ML for savings: clustering, drift, forecast, dollar estimate) runs as DAG task `ml` (after marts, before publish/enforce) or `python -m ml.run`. Not yet built (per `TASK.md`): 6 eval
 harness and A/B, 7 Vega-Lite chat UI/dashboards, 8 exec one-pager. Known gaps are listed in `nl2sql/README.md`
 ("Known limits").

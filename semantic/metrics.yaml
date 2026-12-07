@@ -248,5 +248,13 @@ metrics:
 
 
 # Terms that name more than one metric; the default must be one of the candidates.
+  anomalous_timesheet_count:
+    entity: ml_anomalies
+    kind: sum
+    column: anomaly_flag
+    unit: count
+    description: Number of timesheet lines flagged as hours anomalies (far above the worker's own baseline).
+    synonyms: [hours anomalies, anomalous timesheets, unusual hours, timesheet spikes]
+
 ambiguous_terms:
   utilization: {default: vendor_utilization, alternatives: [budget_utilization]}

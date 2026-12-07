@@ -42,7 +42,7 @@ rows), so the range reflects sampling noise as well as the assumptions.
 | Rate-card drift | CUSUM on hours-weighted `rate_variance_pct` against target 0; vendor-weeks under 5 workers are not scored | `ml_vendor_drift`, `ml_drift_recovery` |
 | Forecast | Per-vendor deseasonalised level (last 8 weeks) x pooled monthly index; spend at trailing billed cost/hour; rolling-origin backtest for intervals | `ml_spend_forecast` |
 | Savings | See above | `ml_automation_savings` |
-| Row anomalies | Per-worker hours ratio vs worker median x month index (validation only, no table in v1) | none |
+| Row anomalies | Per-worker hours ratio vs worker median x month index; no worker id in the output | `ml_anomalies` |
 
 ## Limits
 
@@ -52,5 +52,6 @@ rows), so the range reflects sampling noise as well as the assumptions.
   widened to bracket the point forecast. There are no 2026 rate cards, so spend uses the latest billed cost/hour.
 - The automatable fraction and realization factor are assumptions, not measurements. Cutting hours does not
   always cut cost for contractors on fixed terms.
-- Not wired into the Airflow DAG (no schedule, models train in seconds): run `python -m ml.run` after the marts,
-  then `python -m semantic.enforce --apply` (first run) and `semantic.publish.publish(cfg)` (no CLI).
+- The Airflow DAG runs the models as task `ml`, after the marts and before `publish_semantic` / `enforce_access`
+  (both read every entity's table). Outside Airflow: `python -m ml.run`, then, on the first run only,
+  `python -m semantic.enforce --apply`.

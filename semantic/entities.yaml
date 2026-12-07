@@ -269,6 +269,25 @@ entities:
       projected_overbilled_usd_next_13w:  {type: FLOAT64, sensitivity: internal, mask: none, description: Overbilling over the next 13 weeks if today's variance persists (drift plateaus in the data, so it may overstate).}
       model_version:                      {type: STRING,  sensitivity: internal, mask: none, description: Model version that produced the row.}
 
+  ml_anomalies:
+    table: "{curated}.ml_anomalies"
+    description: >
+      Timesheet lines whose billed hours are far above the worker's own baseline (one-sided, seasonality-adjusted).
+      Worker identity is deliberately not exposed; use timesheet_id with the vendor to follow up.
+    grain: [timesheet_id]
+    time_column: null
+    time_grain: null
+    partition: null
+    cluster: [vendor_id]
+    columns:
+      timesheet_id: {type: STRING,  sensitivity: internal, mask: none, description: Timesheet line id.}
+      vendor_id:    {type: STRING,  sensitivity: internal, mask: none, description: Vendor supplying the worker.}
+      week_start:   {type: DATE,    sensitivity: internal, mask: none, description: Monday of the week of the flagged line.}
+      score:        {type: FLOAT64, sensitivity: internal, mask: none, description: Hours divided by the worker's seasonally adjusted median (higher = more anomalous).}
+      anomaly_flag: {type: INT64,   sensitivity: internal, mask: none, description: Always 1 for a listed line (summable).}
+      as_of_week:   {type: DATE,    sensitivity: internal, mask: none, description: Latest complete week of data the model was run on.}
+      model_version: {type: STRING, sensitivity: internal, mask: none, description: Model version that produced the row.}
+
 # PII lives only in staging/raw workers. Never exposed in curated; listed so tests can prove it.
 restricted:
   staging.workers:

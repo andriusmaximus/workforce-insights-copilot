@@ -31,3 +31,8 @@ CREATE TABLE IF NOT EXISTS `{curated}.ml_automation_savings` (
 CREATE TABLE IF NOT EXISTS `{curated}.ml_drift_recovery` (
   vendor_id STRING, as_of_week DATE, current_variance_pct FLOAT64, overbilled_usd_13w FLOAT64,
   overbilled_usd_annualized FLOAT64, projected_overbilled_usd_next_13w FLOAT64, model_version STRING);
+
+-- Timesheet lines whose hours are far above that worker's own baseline. No worker_id on purpose.
+CREATE TABLE IF NOT EXISTS `{curated}.ml_anomalies` (
+  timesheet_id STRING, vendor_id STRING, week_start DATE, score FLOAT64, anomaly_flag INT64,
+  as_of_week DATE, model_version STRING);

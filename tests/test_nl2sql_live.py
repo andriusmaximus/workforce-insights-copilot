@@ -112,3 +112,22 @@ def test_ab_arms_run_and_report_comparable_fields(mode):
     assert ans.status in ("ok", "failed")                         # bypass may legitimately fail
     print(f"\n[{mode}] status={ans.status} attempts={len(ans.attempts)} tokens={ans.in_tokens}+"
           f"{ans.out_tokens} latency={ans.latency_s:.1f}s sql={ans.sql[:160]!r}")
+
+
+# ---- component 5 (ML tables) -------------------------------------------------------------------
+def test_analyst_gets_automation_savings_by_role():
+    agent, ex, cfg = _agent()
+    ans = agent.answer("Which roles could be automated and how much would it save per month?", "analyst")
+    assert ans.status == "ok", (ans.error_kind, ans.attempts[-1].messages)
+    assert "ml_automation_savings" in ans.sql and ans.rows
+
+
+def test_vendor_manager_sees_only_own_drift_rows_and_is_denied_role_tables():
+    agent, ex, cfg = _agent()
+    ans = agent.answer("Which vendors are billing above their rate card and by how much?", "vendor_manager",
+                       vendor_scope="V004")
+    assert ans.status == "ok", (ans.error_kind, ans.attempts[-1].messages)
+    assert "@wf_scope" in ans.sql and {r["vendor_id"] for r in ans.rows if "vendor_id" in r} <= {"V004"}
+    denied = agent.answer("Which roles could be automated and how much would it save per month?",
+                          "vendor_manager", vendor_scope="V004")
+    assert denied.status != "ok" and not denied.rows

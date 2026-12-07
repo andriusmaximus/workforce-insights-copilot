@@ -79,7 +79,7 @@ def test_every_column_the_guardrails_hide_is_tagged_or_table_denied():
 
 # Every entity with a vendor_id column (incl. the component-5 ML tables that are per vendor).
 VENDOR_TABLES = {"fct_timesheet", "mart_vendor_weekly", "mart_attrition_monthly",
-                 "ml_vendor_drift", "ml_spend_forecast", "ml_drift_recovery"}
+                 "ml_vendor_drift", "ml_spend_forecast", "ml_drift_recovery", "ml_anomalies"}
 
 
 def test_vendor_manager_only_gets_tables_with_a_vendor_column():

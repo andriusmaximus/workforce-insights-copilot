@@ -3,7 +3,8 @@ dimensions:
   vendor:
     description: Vendor id.
     columns: {fct_timesheet: vendor_id, mart_vendor_weekly: vendor_id, mart_attrition_monthly: vendor_id,
-              ml_vendor_drift: vendor_id, ml_spend_forecast: vendor_id, ml_drift_recovery: vendor_id}
+              ml_vendor_drift: vendor_id, ml_spend_forecast: vendor_id, ml_drift_recovery: vendor_id,
+              ml_anomalies: vendor_id}
   vendor_name:
     description: Vendor display name.
     columns: {mart_vendor_weekly: vendor_name, mart_attrition_monthly: vendor_name}

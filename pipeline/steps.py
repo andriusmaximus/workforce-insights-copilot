@@ -195,6 +195,16 @@ def enforce_access(cfg: Config, run_id: str, logical_date: date) -> None:
         raise RuntimeError("access policy drift after apply: " + "; ".join(drift[:5]))
 
 
+def run_ml(cfg: Config, run_id: str, logical_date: date) -> None:
+    """Component 5: refresh the curated ml_* tables from the marts. Must run after the marts and BEFORE
+    publish_semantic / enforce_access, which read every entity's table."""
+    from ml import run as ml_run
+    out, info = ml_run.compute(ml_run.bq_inputs(cfg))
+    entries = [{"table": f"curated.{name}", "rows_out": ml_run.write_table(cfg, name, df)}
+               for name, df in out.items()]
+    _audit(cfg, run_id, logical_date, "run_ml", entries)
+
+
 def publish_semantic(cfg: Config, run_id: str, logical_date: date) -> None:
     """Re-apply table/column descriptions from the semantic layer (marts are rebuilt each run)."""
     from semantic.publish import publish

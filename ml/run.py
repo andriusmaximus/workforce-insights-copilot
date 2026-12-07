@@ -19,7 +19,7 @@ from . import automation, drift, local, savings
 from .config import MODEL_VERSION
 
 TABLES = ["ml_task_clusters", "ml_role_automation", "ml_vendor_drift", "ml_spend_forecast",
-          "ml_automation_savings", "ml_drift_recovery"]
+          "ml_automation_savings", "ml_drift_recovery", "ml_anomalies"]
 
 
 @dataclass
@@ -28,6 +28,7 @@ class Inputs:
     role_share: pd.DataFrame        # mart_role_task_share
     weekly: pd.DataFrame            # mart_vendor_weekly (vendor_id, week_start, active_workers, cost_usd, hours_billed, rate_variance_pct)
     billed_by_role: callable        # as_of -> worker_role, seniority, billed_hours_13w, billed_cost_13w
+    timesheets: callable            # () -> timesheet_id, worker_id, vendor_id, week_start, hours_billed
 
 
 def compute(inp: Inputs) -> tuple[dict[str, pd.DataFrame], dict]:
@@ -42,6 +43,9 @@ def compute(inp: Inputs) -> tuple[dict[str, pd.DataFrame], dict]:
     fc = drift.add_intervals(drift.forecast_hours(weekly), bt["ratio_p10"], bt["ratio_p90"])
     sav = savings.automation_savings(role_auto, inp.role_share, clusters, inp.billed_by_role(as_of), as_of)
     rec = savings.drift_recovery(drift.complete_weeks(weekly), d, fc)
+
+    an = drift.detect_anomalies(inp.timesheets())
+    an = an[pd.to_datetime(an.week_start) <= as_of]
 
     tag = {"as_of_week": as_of.date(), "model_version": MODEL_VERSION}
     out = {
@@ -58,10 +62,12 @@ def compute(inp: Inputs) -> tuple[dict[str, pd.DataFrame], dict]:
              "spend_hi_usd", "as_of_week", "model_version"]],
         "ml_automation_savings": sav.assign(model_version=MODEL_VERSION),
         "ml_drift_recovery": rec.assign(model_version=MODEL_VERSION),
+        "ml_anomalies": an.assign(anomaly_flag=1, **tag)[
+            ["timesheet_id", "vendor_id", "week_start", "score", "anomaly_flag", "as_of_week", "model_version"]],
     }
     for df in out.values():           # BigQuery DATE columns want python dates
         for c in df.columns:
-            if c in ("as_of_week", "first_flag_week", "forecast_week"):
+            if c in ("as_of_week", "first_flag_week", "forecast_week", "week_start"):
                 df[c] = pd.to_datetime(df[c]).dt.date
     return out, {"as_of_week": str(as_of.date()), "clusters": cinfo, "forecast_backtest": bt}
 
@@ -94,14 +100,16 @@ def bq_inputs(cfg) -> Inputs:
                  "FROM `{curated}.fct_timesheet` WHERE week_start BETWEEN @lo AND @hi GROUP BY worker_role, seniority",
                  {"lo": lo, "hi": pd.Timestamp(as_of).date()})
     return Inputs(q("SELECT * FROM `{curated}.mart_task_features`"),
-                  q("SELECT * FROM `{curated}.mart_role_task_share`"), weekly, billed)
+                  q("SELECT * FROM `{curated}.mart_role_task_share`"), weekly, billed,
+                  lambda: q("SELECT timesheet_id, worker_id, vendor_id, week_start, hours_billed "
+                            "FROM `{curated}.fct_timesheet`"))
 
 
 def local_inputs(data_dir: Path) -> Inputs:
     t = local.load(data_dir)
     f = local.fct_timesheet(t)
     return Inputs(local.task_features(t), local.role_task_share(t), local.vendor_weekly(f),
-                  lambda as_of: local.billed_13w(f, as_of))
+                  lambda as_of: local.billed_13w(f, as_of), lambda: f)
 
 
 def main() -> None:

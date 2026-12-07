@@ -130,7 +130,7 @@ def test_assumptions_come_from_yaml():
 def test_outputs_match_ddl_and_semantic_entities(data):
     t, _, f, wk = data
     inp = mlrun.Inputs(local.task_features(t), local.role_task_share(t), wk,
-                       lambda as_of: local.billed_13w(f, as_of))
+                       lambda as_of: local.billed_13w(f, as_of), lambda: f)
     out, info = mlrun.compute(inp)
     assert set(out) == set(mlrun.TABLES)
     for name, df in out.items():
@@ -142,8 +142,18 @@ def test_outputs_match_ddl_and_semantic_entities(data):
 def test_vendor_manager_cannot_reach_role_or_cluster_tables_but_can_reach_drift():
     for t in ("ml_task_clusters", "ml_role_automation", "ml_automation_savings"):
         assert not M.entity_allowed("vendor_manager", t)
-    for t in ("ml_vendor_drift", "ml_spend_forecast", "ml_drift_recovery"):
+    for t in ("ml_vendor_drift", "ml_spend_forecast", "ml_drift_recovery", "ml_anomalies"):
         assert M.entity_allowed("vendor_manager", t)
+
+
+def test_anomaly_table_has_no_worker_identity():
+    assert "worker_id" not in M.entities["ml_anomalies"].columns
+    assert "worker_id" not in (ROOT / "sql" / "ddl" / "ml.sql").read_text().split("ml_anomalies")[1]
+
+
+def test_drift_joins_are_declared():
+    names = {j.name for j in M.joins}
+    assert {"drift_to_recovery", "drift_to_forecast"} <= names
 
 
 def test_dollar_columns_derived_from_billed_rate_are_confidential():
