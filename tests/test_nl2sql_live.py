@@ -66,11 +66,13 @@ def _agent(**kw):
 
 
 def test_dry_run_cost_cap_stops_before_execution():
-    agent, ex, cfg = _agent(cfg_over={"dryrun_max_bytes": 1, "max_retries": 0})
+    agent, ex, cfg = _agent(cfg_over={"dryrun_max_bytes": 1, "max_retries": 2})
     ran = []
     real_run = ex.run
     ex.run = lambda *a, **k: (ran.append(1), real_run(*a, **k))[1]      # must never be called
-    ans = agent.answer("Which vendor has the highest cost per productive hour recently?", "analyst")
+    # Use a query whose dry-run estimate is non-zero: BigQuery reports 0 bytes for the windowed
+    # mart_vendor_weekly queries, which a 1-byte cap can never trip on.
+    ans = agent.answer("Which roles could be automated and how much would it save per month?", "analyst")
     assert ans.status == "failed" and ans.error_kind == "E_BYTES" and not ran, ans.attempts[-1].messages
 
 
