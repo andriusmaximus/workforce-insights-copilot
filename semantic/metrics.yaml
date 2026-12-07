@@ -186,6 +186,67 @@ metrics:
     synonyms: [leavers, exits]
     default_time_window: {periods: 12, unit: MONTH}
 
+  # ---- Component 5 (ML for savings). Model outputs on latest-snapshot tables: no time window. -------------
+  est_automation_savings_monthly_usd:
+    entity: ml_automation_savings
+    kind: sum
+    column: monthly_savings_usd_base
+    unit: usd
+    description: >
+      ESTIMATED monthly savings from automating candidate tasks (base scenario; low/high are separate metrics),
+      valued at billed rates. An assumption-driven estimate on synthetic data, not a measured saving.
+    synonyms: [automation savings, estimated automation savings, savings from automation, automation opportunity, how much could we save by automating]
+  est_automation_savings_monthly_usd_low:
+    entity: ml_automation_savings
+    kind: sum
+    column: monthly_savings_usd_low
+    unit: usd
+    description: Estimated monthly automation savings, low scenario (conservative assumptions).
+    synonyms: [automation savings low, conservative automation savings]
+  est_automation_savings_monthly_usd_high:
+    entity: ml_automation_savings
+    kind: sum
+    column: monthly_savings_usd_high
+    unit: usd
+    description: Estimated monthly automation savings, high scenario (optimistic assumptions).
+    synonyms: [automation savings high, optimistic automation savings]
+  est_automation_hours_saved_monthly:
+    entity: ml_automation_savings
+    kind: sum
+    column: monthly_hours_saved_base
+    unit: hours
+    description: Estimated monthly hours freed by automating candidate tasks (base scenario).
+    synonyms: [automation hours saved, hours freed by automation]
+  automation_candidate_task_count:
+    entity: ml_task_clusters
+    kind: sum
+    column: candidate_flag
+    unit: count
+    description: Number of task types flagged as automation candidates by the clustering model.
+    synonyms: [automation candidates, automatable tasks, tasks that could be automated]
+  drifting_vendor_count:
+    entity: ml_vendor_drift
+    kind: sum
+    column: drift_flag
+    unit: count
+    description: Number of vendors currently billing sustainedly above their rate card.
+    synonyms: [drifting vendors, vendors above rate card, rate card drift, vendors drifting from rate card]
+  drift_overbilled_usd_13w:
+    entity: ml_drift_recovery
+    kind: sum
+    column: overbilled_usd_13w
+    unit: usd
+    description: Dollars billed above the rate card by drifting vendors over the trailing 13 weeks (recoverable overbilling).
+    synonyms: [recoverable overbilling, drift overbilling, dollars above rate card]
+  forecast_spend_usd:
+    entity: ml_spend_forecast
+    kind: sum
+    column: forecast_spend_usd
+    unit: usd
+    description: Forecast vendor spend over the next 13 weeks.
+    synonyms: [spend forecast, forecasted spend, projected vendor spend]
+
+
 # Terms that name more than one metric; the default must be one of the candidates.
 ambiguous_terms:
   utilization: {default: vendor_utilization, alternatives: [budget_utilization]}

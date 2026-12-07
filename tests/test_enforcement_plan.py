@@ -77,17 +77,22 @@ def test_every_column_the_guardrails_hide_is_tagged_or_table_denied():
                 assert tag and (tag, mem) not in P.tag_grants, f"{rn} can read hidden {en}.{c.name}"
 
 
+# Every entity with a vendor_id column (incl. the component-5 ML tables that are per vendor).
+VENDOR_TABLES = {"fct_timesheet", "mart_vendor_weekly", "mart_attrition_monthly",
+                 "ml_vendor_drift", "ml_spend_forecast", "ml_drift_recovery"}
+
+
 def test_vendor_manager_only_gets_tables_with_a_vendor_column():
     vm = sa("nl2sql-vm-v001")
     granted = {t.rsplit(".", 1)[-1] for t, m in P.table_grants if m == vm}
-    assert granted == {"fct_timesheet", "mart_vendor_weekly", "mart_attrition_monthly"}
+    assert granted == VENDOR_TABLES
 
 
 def test_row_policies_filter_each_vendor_identity_to_its_own_rows():
     by_table = {}
     for rp in P.row_policies:
         by_table.setdefault(rp.table, []).append(rp)
-    assert set(by_table) == {f"{CUR}.{t}" for t in ("fct_timesheet", "mart_vendor_weekly", "mart_attrition_monthly")}
+    assert set(by_table) == {f"{CUR}.{t}" for t in VENDOR_TABLES}
     for rps in by_table.values():
         wide = [r for r in rps if r.filter == "TRUE"]
         assert len(wide) == 1 and set(wide[0].grantees) == {sa("nl2sql-exec"), sa("nl2sql-analyst"), ADMIN}
@@ -99,6 +104,10 @@ def test_row_policies_filter_each_vendor_identity_to_its_own_rows():
 def test_unscoped_tables_have_no_row_policy_and_no_vendor_access():
     tables = {rp.table.rsplit(".", 1)[-1] for rp in P.row_policies}
     assert "mart_task_features" not in tables
+    for t in ("ml_task_clusters", "ml_role_automation", "ml_automation_savings"):   # no vendor_id: denied
+        assert t not in tables
+        assert (f"{CUR}.{t}", sa("nl2sql-vm-v001")) not in P.table_grants
+        assert (f"{CUR}.{t}", sa("nl2sql-analyst")) in P.table_grants
     assert (f"{CUR}.mart_task_features", sa("nl2sql-vm-v001")) not in P.table_grants
     assert (f"{CUR}.mart_task_features", sa("nl2sql-analyst")) in P.table_grants
 

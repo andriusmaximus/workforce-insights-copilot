@@ -88,7 +88,7 @@ def test_bypass_context_is_names_only_but_still_role_filtered():
 
 def test_full_context_arm_has_everything_the_role_may_use():
     full = R().full_context()
-    assert len(full.metrics) >= 10 and len(full.entities) == 6
+    assert len(full.metrics) >= 10 and len(full.entities) == len(M.entities)   # analyst may use every entity
 
 
 def test_dense_ranking_fuses_with_lexical_and_caches_embeddings():

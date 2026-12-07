@@ -142,6 +142,133 @@ entities:
       rework_rate:          {type: FLOAT64, sensitivity: internal, mask: none, description: Share of logs flagged as rework.}
       avg_handoffs:         {type: FLOAT64, sensitivity: internal, mask: none, description: Mean handoffs per log.}
 
+  # ---- Component 5 (ML for savings): latest-snapshot tables written by `python -m ml.run` -------------------
+  ml_task_clusters:
+    table: "{curated}.ml_task_clusters"
+    description: >
+      KMeans clusters of task types with an automation_score (0..1, higher = easier to automate) and an
+      is_candidate flag (structured input, low judgement, few handoffs). Synthetic data; output of a model.
+    grain: [task_id]
+    time_column: null
+    time_grain: null
+    partition: null
+    cluster: []
+    columns:
+      task_id:          {type: STRING,  sensitivity: internal, mask: none, description: Task type id.}
+      task_name:        {type: STRING,  sensitivity: internal, mask: none, description: Task name.}
+      department:       {type: STRING,  sensitivity: internal, mask: none, description: Department.}
+      cluster_id:       {type: INT64,   sensitivity: internal, mask: none, description: KMeans cluster number (arbitrary label).}
+      cluster_label:    {type: STRING,  sensitivity: internal, mask: none, description: "Cluster name derived from its centroid: repetitive-structured, complex-judgement, coordination-heavy or semi-structured."}
+      automation_score: {type: FLOAT64, sensitivity: internal, mask: none, description: "0..1 automation suitability from structured input, judgement, handoffs and variability."}
+      is_candidate:     {type: BOOL,    sensitivity: internal, mask: none, description: TRUE when the task's cluster is an automation candidate.}
+      candidate_flag:   {type: INT64,   sensitivity: internal, mask: none, description: 1 when is_candidate, else 0 (summable).}
+      total_hours:      {type: FLOAT64, sensitivity: internal, mask: none, description: Hours logged on the task (a sample of real workload).}
+      as_of_week:       {type: DATE,    sensitivity: internal, mask: none, description: Latest complete week of data the model was run on.}
+      model_version:    {type: STRING,  sensitivity: internal, mask: none, description: Model version that produced the row.}
+
+  ml_role_automation:
+    table: "{curated}.ml_role_automation"
+    description: Share of each role x seniority's logged task time that is spent on automation-candidate tasks.
+    grain: [worker_role, seniority]
+    time_column: null
+    time_grain: null
+    partition: null
+    cluster: []
+    columns:
+      worker_role:     {type: STRING,  sensitivity: internal, mask: none, description: Worker role (job family).}
+      seniority:       {type: STRING,  sensitivity: internal, mask: none, description: Seniority level.}
+      candidate_share: {type: FLOAT64, sensitivity: internal, mask: none, description: Candidate-task hours divided by logged task hours.}
+      logged_hours:    {type: FLOAT64, sensitivity: internal, mask: none, description: Task-log hours behind the share (a sample, not workload).}
+      as_of_week:      {type: DATE,    sensitivity: internal, mask: none, description: Latest complete week of data the model was run on.}
+      model_version:   {type: STRING,  sensitivity: internal, mask: none, description: Model version that produced the row.}
+
+  ml_vendor_drift:
+    table: "{curated}.ml_vendor_drift"
+    description: >
+      Vendors whose billed rate is sustainedly above their rate card (CUSUM on hours-weighted rate variance),
+      one row per currently drifting vendor.
+    grain: [vendor_id]
+    time_column: null
+    time_grain: null
+    partition: null
+    cluster: [vendor_id]
+    columns:
+      vendor_id:            {type: STRING,  sensitivity: internal, mask: none, description: Vendor id.}
+      as_of_week:           {type: DATE,    sensitivity: internal, mask: none, description: Latest complete week scored.}
+      first_flag_week:      {type: DATE,    sensitivity: internal, mask: none, description: Week the drift alarm first fired.}
+      current_variance_pct: {type: FLOAT64, sensitivity: internal, mask: none, description: Mean billed vs rate-card variance over the last 4 weeks.}
+      weeks_flagged:        {type: INT64,   sensitivity: internal, mask: none, description: Weeks above tolerance since the first alarm.}
+      severity:             {type: STRING,  sensitivity: internal, mask: none, description: "low (<8%), medium (8-15%) or high (>=15%) current variance."}
+      drift_flag:           {type: INT64,   sensitivity: internal, mask: none, description: Always 1 for a listed vendor (summable).}
+      model_version:        {type: STRING,  sensitivity: internal, mask: none, description: Model version that produced the row.}
+
+  ml_spend_forecast:
+    table: "{curated}.ml_spend_forecast"
+    description: >
+      Next 13 weeks of billed hours and spend per vendor (deseasonalised level x pooled monthly index; spend at
+      the trailing billed cost per hour). Intervals come from a rolling-origin backtest. Future weeks only.
+    grain: [vendor_id, forecast_week]
+    time_column: null
+    time_grain: null
+    partition: null
+    cluster: [vendor_id]
+    columns:
+      vendor_id:          {type: STRING,  sensitivity: internal, mask: none, description: Vendor id.}
+      forecast_week:      {type: DATE,    sensitivity: internal, mask: none, description: Monday of the forecast week (after the data).}
+      forecast_hours:     {type: FLOAT64, sensitivity: internal, mask: none, description: Forecast billed hours.}
+      forecast_spend_usd: {type: FLOAT64, sensitivity: internal, mask: none, description: Forecast spend at the trailing billed cost per hour.}
+      spend_lo_usd:       {type: FLOAT64, sensitivity: internal, mask: none, description: Lower (p10) spend bound from backtest errors.}
+      spend_hi_usd:       {type: FLOAT64, sensitivity: internal, mask: none, description: Upper (p90) spend bound from backtest errors.}
+      as_of_week:         {type: DATE,    sensitivity: internal, mask: none, description: Latest complete week of data used.}
+      model_version:      {type: STRING,  sensitivity: internal, mask: none, description: Model version that produced the row.}
+
+  ml_automation_savings:
+    table: "{curated}.ml_automation_savings"
+    description: >
+      Estimated monthly savings from automating candidate tasks, per role x seniority, valued at the billed rate over
+      the trailing 13 complete weeks. Low/base/high scenarios on the stated assumptions (ml/assumptions.yaml);
+      an estimate, not a measurement. Not additive with ml_drift_recovery on the same vendors.
+    grain: [worker_role, seniority]
+    time_column: null
+    time_grain: null
+    partition: null
+    cluster: []
+    columns:
+      worker_role:               {type: STRING,  sensitivity: internal, mask: none, description: Worker role (job family).}
+      seniority:                 {type: STRING,  sensitivity: internal, mask: none, description: Seniority level.}
+      as_of_week:                {type: DATE,    sensitivity: internal, mask: none, description: Latest complete week the 13-week window ends on.}
+      candidate_share:           {type: FLOAT64, sensitivity: internal, mask: none, description: Share of logged task time on automation candidates.}
+      billed_hours_13w:          {type: FLOAT64, sensitivity: internal, mask: none, description: Billed hours over the trailing 13 weeks.}
+      monthly_hours_saved_low:   {type: FLOAT64, sensitivity: internal, mask: none, description: Monthly hours freed, low scenario.}
+      monthly_hours_saved_base:  {type: FLOAT64, sensitivity: internal, mask: none, description: Monthly hours freed, base scenario.}
+      monthly_hours_saved_high:  {type: FLOAT64, sensitivity: internal, mask: none, description: Monthly hours freed, high scenario.}
+      monthly_savings_usd_low:   {type: FLOAT64, sensitivity: confidential, mask: block, description: Monthly savings at billed rates, low scenario.}
+      monthly_savings_usd_base:  {type: FLOAT64, sensitivity: confidential, mask: block, description: Monthly savings at billed rates, base scenario.}
+      monthly_savings_usd_high:  {type: FLOAT64, sensitivity: confidential, mask: block, description: Monthly savings at billed rates, high scenario.}
+      implementation_cost_usd:   {type: FLOAT64, sensitivity: internal, mask: none, description: Assumed one-off implementation cost.}
+      payback_months_base:       {type: FLOAT64, sensitivity: confidential, mask: block, description: Implementation cost divided by base monthly savings.}
+      assumptions_version:       {type: INT64,   sensitivity: internal, mask: none, description: Version of ml/assumptions.yaml used.}
+      model_version:             {type: STRING,  sensitivity: internal, mask: none, description: Model version that produced the row.}
+
+  ml_drift_recovery:
+    table: "{curated}.ml_drift_recovery"
+    description: >
+      Dollars billed above the rate card by currently drifting vendors (cost x v/(1+v) per week). Overlaps with
+      ml_automation_savings on the same vendors: do not add the two.
+    grain: [vendor_id]
+    time_column: null
+    time_grain: null
+    partition: null
+    cluster: [vendor_id]
+    columns:
+      vendor_id:                          {type: STRING,  sensitivity: internal, mask: none, description: Vendor id.}
+      as_of_week:                         {type: DATE,    sensitivity: internal, mask: none, description: Latest complete week scored.}
+      current_variance_pct:               {type: FLOAT64, sensitivity: internal, mask: none, description: Mean billed vs rate-card variance over the last 4 weeks.}
+      overbilled_usd_13w:                 {type: FLOAT64, sensitivity: internal, mask: none, description: Billed above rate card over the trailing 13 weeks.}
+      overbilled_usd_annualized:          {type: FLOAT64, sensitivity: internal, mask: none, description: Trailing 13-week overbilling times four.}
+      projected_overbilled_usd_next_13w:  {type: FLOAT64, sensitivity: internal, mask: none, description: Overbilling over the next 13 weeks if today's variance persists (drift plateaus in the data, so it may overstate).}
+      model_version:                      {type: STRING,  sensitivity: internal, mask: none, description: Model version that produced the row.}
+
 # PII lives only in staging/raw workers. Never exposed in curated; listed so tests can prove it.
 restricted:
   staging.workers:

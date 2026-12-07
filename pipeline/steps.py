@@ -17,7 +17,8 @@ from .config import Config
 HISTORY_START = date(2024, 1, 1)
 FACTS = {"timesheets": "ts", "task_logs": "tl"}
 MARTS = ["fct_timesheet", "mart_vendor_weekly", "mart_attrition_monthly",
-         "mart_tenure_cohorts", "mart_cost_center_monthly", "mart_task_features"]
+         "mart_tenure_cohorts", "mart_cost_center_monthly", "mart_task_features",
+         "mart_role_task_share"]
 MARTS_BASE = "fct_timesheet"   # the other marts read from it
 
 
@@ -43,9 +44,9 @@ def _audit(cfg: Config, run_id: str, logical_date: date, step: str, entries: lis
 
 # --------------------------------------------------------------------------- setup
 def init_warehouse(cfg: Config) -> None:
-    """Idempotent: create datasets and CREATE TABLE IF NOT EXISTS for raw/staging/ops."""
+    """Idempotent: create datasets and CREATE TABLE IF NOT EXISTS for raw/staging/ops and the curated ML tables."""
     bq.ensure_datasets(cfg)
-    for f in ("raw.sql", "staging.sql", "ops.sql"):
+    for f in ("raw.sql", "staging.sql", "ops.sql", "ml.sql"):
         bq.run_sql_file(cfg, f"ddl/{f}")
 
 
