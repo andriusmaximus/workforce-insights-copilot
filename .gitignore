@@ -5,3 +5,4 @@ data/raw/
 airflow/.env
 .astro/*.log
 .DS_Store
+eval/runs/

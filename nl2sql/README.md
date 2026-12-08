@@ -79,6 +79,12 @@ surface every reading; the default is stated in `assumptions`. Gold-set question
   for a durable sink; the default sink records nothing.
 - BigQuery bills at least 10 MB per table, so the 100 MB dry-run cap leaves little room for wide joins.
 
+## Evaluation (component 6)
+`python -m eval.run` scores the agent on a frozen 55-case gold set across arms (retrieval, bypass, full_context,
+no_metric_rules, prompt_v2, retrieval_hybrid); results and findings are in `docs/eval/report.md`. Headline on `qwen3.6:35b` (run `full4`): retrieval 47% strict execution accuracy vs 28% without the semantic layer
+(p=0.012, Holm p=0.070, so not significant after correction at n=47); hybrid retrieval scores no better than lexical-only; window
+functions are the weak tier (0 to 1 of 12); refusals held (8/8, no leaks). Older runs are in `docs/eval/history/`.
+
 ## Tests
 
 `pytest tests/test_nl2sql_*.py` runs offline (FakeLLM / FakeExecutor). `NL2SQL_LIVE=1 GCP_PROJECT=...

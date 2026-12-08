@@ -42,7 +42,7 @@ metrics:
     description: Spend divided by monthly budget for a cost centre.
     synonyms: [budget burn, budget usage, spend vs budget]
     default_time_window: {periods: 12, unit: MONTH}
-    valid_range: [0, 10]
+    valid_range: [0, 3]           # budgets are calibrated to spend; a 900% reading means a unit bug
     check_against_mart: false     # mart divides by annual_budget_usd / 12, stored as monthly_budget_usd
   attrition_rate:
     entity: mart_attrition_monthly
@@ -183,7 +183,7 @@ metrics:
     column: terminations
     unit: workers
     description: Workers ending in the period.
-    synonyms: [leavers, exits]
+    synonyms: [leavers, exits, people left, workers left, departures, separations]
     default_time_window: {periods: 12, unit: MONTH}
 
   # ---- Component 5 (ML for savings). Model outputs on latest-snapshot tables: no time window. -------------

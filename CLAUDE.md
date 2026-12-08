@@ -18,6 +18,7 @@ Not a git repo. All data is synthetic: never add real workforce data.
 | `security/` | Component 4: injection/exfiltration corpus (`cases.yaml`) and runner (L1 scripted model, L2 guardrails bypassed on real identities, L3 live model). Results in `wf_ops.security_test_results` and `docs/security_results.md` |
 | `nl2sql/` | Component 3: retrieval → LLM (local Ollama) → sqlglot guardrails → dry run → execute, capped repair loop. See `nl2sql/README.md` |
 | `ml/` | Component 5: task clustering, rate-card drift, forecast, dollar estimate (`assumptions.yaml`), `run.py` (BigQuery writer), `validate.py` (local, vs planted ground truth). See `docs/ml_savings.md` |
+| `eval/` | Component 6: gold set (`gold.yaml`, hash-frozen), scoring (`metrics.py`), A/B stats (`stats.py`), arms (`variants.py`), error taxonomy, runner `python -m eval.run`, report `docs/eval/report.md` (findings `docs/eval/findings.md`, older runs `docs/eval/history/`). Gold snapshot: `python -m eval.validate_gold --bq` |
 | `tests/` | pytest, mostly offline |
 
 BigQuery datasets (prefix `wf_`): `wf_raw`, `wf_staging`, `wf_curated`, `wf_ops`.
@@ -37,6 +38,9 @@ python -m nl2sql "question" --role analyst            # roles: exec | analyst | 
 bash nl2sql/setup_principals.sh all                   # per-role + per-vendor service accounts (once)
 export WF_ADMIN_PRINCIPALS=user:you@x.com; python -m semantic.enforce --apply   # then --check; pipeline runs it too
 python -m security.run --layers l1,l2                 # attack suite; l3 needs Ollama; DML/DDL attacks are dry runs
+
+python -m eval.validate_gold [--bq]                    # gold set vs guardrails; --bq writes eval/gold_results.json
+python -m eval.run --local                              # offline harness check (oracle LLM); live: --variants retrieval,bypass
 
 python -m ml.run [--dry-run | --local data/raw]       # refresh wf_curated.ml_* tables (then semantic.enforce --apply once)
 python -m ml.validate --data-dir data/raw             # models vs planted ground truth (local only)
@@ -76,6 +80,5 @@ Pipeline: `GCP_PROJECT` (or `GOOGLE_CLOUD_PROJECT`), `BQ_LOCATION` (US), `BQ_DAT
 
 ## Status
 
-Components 1 to 5 exist (4: per-role identities, policy tags, row policies, fail-closed audit, injection suite; see `docs/security_privacy_note.md`). Component 5 (ML for savings: clustering, drift, forecast, dollar estimate) runs as DAG task `ml` (after marts, before publish/enforce) or `python -m ml.run`. Not yet built (per `TASK.md`): 6 eval
-harness and A/B, 7 Vega-Lite chat UI/dashboards, 8 exec one-pager. Known gaps are listed in `nl2sql/README.md`
+Components 1 to 6 exist (4: per-role identities, policy tags, row policies, fail-closed audit, injection suite; see `docs/security_privacy_note.md`). Component 5 (ML for savings: clustering, drift, forecast, dollar estimate) runs as DAG task `ml` (after marts, before publish/enforce) or `python -m ml.run`. Component 6 (eval harness, A/B, error taxonomy; report in `docs/eval_report.md`) is built. Not yet built (per `TASK.md`): 7 Vega-Lite chat UI/dashboards, 8 exec one-pager. Known gaps are listed in `nl2sql/README.md`
 ("Known limits").

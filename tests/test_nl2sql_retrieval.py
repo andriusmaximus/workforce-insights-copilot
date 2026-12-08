@@ -121,3 +121,24 @@ def test_embedding_failure_degrades_to_lexical():
     r = R(embedder=boom)
     got = [m.name for m in r.retrieve("Where is turnover getting worse?").metrics]
     assert "attrition_rate" in got and r.dense_error and r.embedder is None
+
+
+@pytest.mark.parametrize("role,question,entity", [
+    ("analyst", "How many active workers did vendor V002 have in the latest week of data?", "mart_vendor_weekly"),
+    ("exec", "Show monthly spend next to worker-level cost from timesheets per cost centre", "fct_timesheet"),
+    ("analyst", "How many people left recently?", "mart_attrition_monthly"),
+])
+def test_non_metric_column_mentions_retrieve_the_owning_table(role, question, entity):
+    assert entity in R(role).retrieve(question).entities
+
+
+def test_column_matching_never_surfaces_hidden_columns():
+    # column-name matching is built from role-plain columns only
+    r = R("vendor_manager")
+    for en, sets in r._col_terms.items():
+        plain = {t for c in M.plain_columns("vendor_manager", en) for t in tokenize(c)}
+        assert all(ts <= plain for ts in sets)
+
+
+def test_people_left_maps_to_terminations():
+    assert "terminations" in [m.name for m in R().retrieve("How many people left recently?").metrics]

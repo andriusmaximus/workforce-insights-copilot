@@ -196,7 +196,24 @@ class Retriever:
             self.docs.append(d)
             self.examples.append((d, sql))
         self._bm25 = BM25([tokenize(d.text) for d in self.docs])
+        self._col_terms = self._column_terms()
         self.dense_error: str | None = None
+
+    def _column_terms(self) -> dict[str, list[frozenset[str]]]:
+        """entity -> token sets of its role-visible column names. Entity docs are long column
+        lists, so BM25 flattens them and a question naming a column ("active workers") barely
+        moves the right table; matching column names directly restores that signal. Columns whose
+        tokens are generic (a single token shared by columns of several entities) are skipped."""
+        per: dict[str, dict[str, frozenset[str]]] = {
+            en: {c: frozenset(tokenize(c)) for c in self.model.plain_columns(self.role, en)}
+            for en in self.entities}
+        spread: dict[frozenset[str], int] = {}
+        for cols in per.values():
+            for ts in set(cols.values()):
+                spread[ts] = spread.get(ts, 0) + 1
+        return {en: [ts for ts in dict.fromkeys(cols.values())
+                     if len(ts) > 1 or spread[ts] <= 2]
+                for en, cols in per.items()}
 
     def _example_ok(self, sql: str) -> bool:
         from nl2sql.guardrails import check
@@ -220,9 +237,12 @@ class Retriever:
             if f"_{term}_" in f"_{re.sub(r'[^a-z0-9]+', '_', q)}_":
                 for n in names:
                     boost[n] = boost.get(n, 0.0) + 5.0
+        qtok = set(tokenize(question))
         for i, d in enumerate(self.docs):
             if d.kind == "metric":
                 lex[i] += boost.get(d.key, 0.0)
+            elif d.kind == "entity":
+                lex[i] += 8.0 * min(2, sum(1 for ts in self._col_terms.get(d.key, ()) if ts <= qtok))
         fused = [0.0] * len(self.docs)
         order = sorted(range(len(self.docs)), key=lambda i: -lex[i])
         for r, i in enumerate(order):
@@ -264,7 +284,7 @@ class Retriever:
         ents: list[str] = []
         for m in out.metrics:
             ents.extend(en for en, _, _ in metric_options(self.model, self.role, m))
-        ents.extend(top("entity", 2))
+        ents.extend(top("entity", 3))
         out.entities = [e for e in dict.fromkeys(ents) if e in self.entities] or list(self.entities)
         out.joins = [j for j in self.model.joins if j.left in out.entities and j.right in out.entities]
         ranked = {d.key: sql for d, sql in self.examples}

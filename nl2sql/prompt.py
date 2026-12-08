@@ -10,6 +10,7 @@ from nl2sql.retrieval import Retrieved, bypass_block, join_block, metric_block, 
 from semantic.model import SemanticModel
 
 PROMPT_VARIANT = "v1"
+PROMPT_VARIANTS = ("v1", "v2")      # v2 = v1 without verified EXAMPLE blocks (prompt A/B arm)
 
 _COMMON = """You translate business questions about the extended workforce into ONE read-only \
 BigQuery Standard SQL query.
@@ -42,7 +43,7 @@ def system_prompt(cfg: NL2SQLConfig, variant: str = "semantic") -> str:
 
 
 def context_block(model: SemanticModel, role: str, ret: Retrieved | None, cfg: NL2SQLConfig,
-                  variant: str = "semantic") -> str:
+                  variant: str = "semantic", examples: bool = True) -> str:
     if variant == "bypass":
         return bypass_block(model, role, cfg)
     assert ret is not None
@@ -52,7 +53,7 @@ def context_block(model: SemanticModel, role: str, ret: Retrieved | None, cfg: N
     for term, readings in ret.ambiguous.items():
         parts.append(f"AMBIGUOUS TERM {term!r}: could mean {' or '.join(readings)}; "
                      f"default is {readings[0]} - state this in assumptions.")
-    for q, sql in ret.examples:
+    for q, sql in (ret.examples if examples else []):
         parts.append(f"EXAMPLE (verified)\nQ: {q}\nSQL: {sql}")
     return "\n\n".join(parts)
 
