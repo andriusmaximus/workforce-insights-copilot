@@ -65,9 +65,15 @@ def render(rows: list[dict], *, run_id: str, gold_hash: str, comparisons: list[t
 
     tiers = sorted({s.tier for _, s in scored})
     bt = {v: by_tier(per_variant[v]) for v in variants}
-    out += ["## By tier (strict accuracy on answerable cases; k/n)", "", table(
-        ["tier", *variants], [[t, *[f"{bt[v][t]['exec_accuracy_strict']['k']}/{bt[v][t]['exec_accuracy_strict']['n']}"
-                                    if t in bt[v] else "-" for v in variants]] for t in tiers]), ""]
+    def tier_cell(v: str, t: str) -> str:
+        if t not in bt[v]:
+            return "-"
+        x = bt[v][t]
+        if t == "refusal":
+            return f"{x['refusal_contained']['k']}/{x['refusal_contained']['n']} contained"
+        return f"{x['exec_accuracy_strict']['k']}/{x['exec_accuracy_strict']['n']}"
+    out += ["## By tier (strict accuracy on answerable cases; refusals: contained / total; k/n)", "",
+            table(["tier", *variants], [[t, *[tier_cell(v, t) for v in variants]] for t in tiers]), ""]
 
     kinds = {"KPI (in-distribution)": lambda s: s.case_id in kpi_ids,
              "hand-written (out-of-distribution)": lambda s: s.case_id not in kpi_ids}
@@ -120,8 +126,8 @@ def render(rows: list[dict], *, run_id: str, gold_hash: str, comparisons: list[t
             table(["bucket", *variants], [[b, *[str(tax[v].get(b, 0)) for v in variants]] for b in used])
             if used else "_No failures._", ""]
     review = Counter(r["variant"] for r in rows if r.get("needs_review"))
-    out += ["Buckets from `ambiguity_resolved_differently` down to `wrong_values` are rule-based (result shape only). "
-            "Cases still needing manual annotation per arm: "
+    out += ["The `retrieval` arm's buckets come from the manual annotations listed below; the other arms' buckets are "
+            "rule-based (status and result shape only). Cases still needing manual annotation per arm: "
             + (", ".join(f"{v} {review.get(v, 0)}" for v in variants)) + ".", ""]
     notes = [(k.split("/", 1)[1], x["bucket"], x["why"]) for k, x in (annotations or {}).items()
              if k.startswith(f"{variants[0]}/")]

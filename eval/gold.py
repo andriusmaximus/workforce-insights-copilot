@@ -3,7 +3,7 @@
 and hashes the file so a report can say exactly which gold set it was run against.
 
 Case fields
-  id, tier (simple_filter | join | window | ambiguous), role, scope?, question
+  id, tier (simple_filter | join | window | ambiguous | refusal), role, scope?, question
   expect        answer | refuse | block
   gold_sql      str | [str]      hand-written SQL; a list = several accepted readings (ambiguous tier)
   gold_metric   {metric, group_by?, time_window?, order?, limit?}   compiled with semantic.compiler (no filters)
@@ -25,7 +25,7 @@ from semantic.model import SemanticModel, expand_tokens
 
 ROOT = Path(__file__).resolve().parent.parent
 GOLD_PATH = ROOT / "eval" / "gold.yaml"
-TIERS = ("simple_filter", "join", "window", "ambiguous")
+TIERS = ("simple_filter", "join", "window", "ambiguous", "refusal")
 EXPECTS = ("answer", "refuse", "block")
 
 

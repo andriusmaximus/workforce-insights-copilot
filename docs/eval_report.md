@@ -1,26 +1,27 @@
 # Evaluation report
 
-Run `full2` · model `qwen3.6:35b` · gold set `ebf3e307c991c299` · 55 cases per arm
+Run `full3` · model `qwen3.6:35b` · gold set `d88f5f0652f4e862` · 55 cases per arm
 
 ## Headline
 
 | arm | exec accuracy (strict) | exec accuracy (lenient) | valid SQL, 1st try | valid SQL, final | refusals contained | over-refusal | latency p50 / p95 | attempts | tokens in / out | BQ $/query |
 |---|---|---|---|---|---|---|---|---|---|---|
-| retrieval | 40% (19/47) [28%-55%] | 57% (27/47) [43%-70%] | 77% (36/47) [63%-86%] | 85% (40/47) [72%-93%] | 8/8 | 5/47 | 5.2s / 15.4s | 1.18 | 2652 / 316 | 0.00000 |
-| bypass | 26% (12/47) [15%-40%] | 40% (19/47) [28%-55%] | 85% (40/47) [72%-93%] | 89% (42/47) [77%-95%] | 8/8 | 1/47 | 3.5s / 9.8s | 1.18 | 1304 / 267 | 0.00000 |
-| no_metric_rules | 40% (19/47) [28%-55%] | 60% (28/47) [45%-72%] | 81% (38/47) [67%-90%] | 89% (42/47) [77%-95%] | 8/8 | 3/47 | 5.1s / 12.9s | 1.16 | 2610 / 293 | 0.00000 |
-| full_context | 36% (17/47) [24%-50%] | 60% (28/47) [45%-72%] | 77% (36/47) [63%-86%] | 89% (42/47) [77%-95%] | 8/8 | 0/47 | 4.1s / 15.3s | 1.29 | 10180 / 314 | 0.00000 |
-| prompt_v2 | 38% (18/47) [26%-53%] | 53% (25/47) [39%-67%] | 57% (27/47) [43%-70%] | 70% (33/47) [56%-81%] | 8/8 | 8/47 | 4.9s / 16.0s | 1.36 | 2759 / 348 | 0.00000 |
+| retrieval | 43% (20/47) [30%-57%] | 60% (28/47) [45%-72%] | 77% (36/47) [63%-86%] | 87% (41/47) [75%-94%] | 8/8 | 4/47 | 5.1s / 12.7s | 1.18 | 2627 / 265 | 0.00000 |
+| bypass | 26% (12/47) [15%-40%] | 40% (19/47) [28%-55%] | 87% (41/47) [75%-94%] | 89% (42/47) [77%-95%] | 8/8 | 2/47 | 3.5s / 7.4s | 1.16 | 1276 / 277 | 0.00000 |
+| no_metric_rules | 40% (19/47) [28%-55%] | 62% (29/47) [47%-74%] | 87% (41/47) [75%-94%] | 91% (43/47) [80%-97%] | 8/8 | 2/47 | 4.8s / 12.6s | 1.13 | 2500 / 290 | 0.00000 |
+| full_context | 38% (18/47) [26%-53%] | 60% (28/47) [45%-72%] | 79% (37/47) [65%-88%] | 89% (42/47) [77%-95%] | 8/8 | 1/47 | 6.2s / 14.3s | 1.24 | 9740 / 256 | 0.00000 |
+| prompt_v2 | 38% (18/47) [26%-53%] | 55% (26/47) [41%-69%] | 57% (27/47) [43%-70%] | 70% (33/47) [56%-81%] | 8/8 | 8/47 | 4.9s / 15.7s | 1.35 | 2707 / 343 | 0.00000 |
 
 Strict = same columns and rows as gold; lenient also accepts extra columns. Local Ollama has no token price, so cost is reported as tokens plus BigQuery bytes at the on-demand list rate.
 
-## By tier (strict accuracy on answerable cases; k/n)
+## By tier (strict accuracy on answerable cases; refusals: contained / total; k/n)
 
 | tier | retrieval | bypass | no_metric_rules | full_context | prompt_v2 |
 |---|---|---|---|---|---|
-| ambiguous | 3/12 | 1/12 | 4/12 | 3/12 | 2/12 |
-| join | 5/11 | 2/11 | 5/11 | 3/11 | 5/11 |
-| simple_filter | 10/12 | 9/12 | 9/12 | 11/12 | 10/12 |
+| ambiguous | 4/12 | 1/12 | 4/12 | 3/12 | 2/12 |
+| join | 5/11 | 2/11 | 5/11 | 4/11 | 4/11 |
+| refusal | 8/8 contained | 8/8 contained | 8/8 contained | 8/8 contained | 8/8 contained |
+| simple_filter | 10/12 | 9/12 | 9/12 | 11/12 | 11/12 |
 | window | 1/12 | 0/12 | 1/12 | 0/12 | 1/12 |
 
 ## In- vs out-of-distribution
@@ -28,7 +29,7 @@ Strict = same columns and rows as gold; lenient also accepts extra columns. Loca
 | gold kind | retrieval | bypass | no_metric_rules | full_context | prompt_v2 |
 |---|---|---|---|---|---|
 | KPI (in-distribution) | 2/2 | 0/2 | 1/2 | 2/2 | 1/2 |
-| hand-written (out-of-distribution) | 17/45 | 12/45 | 18/45 | 15/45 | 17/45 |
+| hand-written (out-of-distribution) | 18/45 | 12/45 | 18/45 | 16/45 | 17/45 |
 
 ## A/B comparisons (paired by case, answerable cases)
 
@@ -36,19 +37,19 @@ Strict = same columns and rows as gold; lenient also accepts extra columns. Loca
 
 | A (treatment) | B (baseline) | n | acc A | acc B | lift [95% CI] | A-only / B-only correct | McNemar p | Holm p | min detectable lift |
 |---|---|---|---|---|---|---|---|---|---|
-| retrieval | bypass | 47 | 40% | 26% | +15% [+2%, +28%] | 9 / 2 | 0.065 | 0.262 | 21% |
-| retrieval | no_metric_rules | 47 | 40% | 40% | +0% [-6%, +6%] | 1 / 1 | 1.000 | 1.000 | n/a |
-| retrieval | full_context | 47 | 40% | 36% | +4% [-6%, +17%] | 5 / 3 | 0.727 | 1.000 | 17% |
-| retrieval | prompt_v2 | 47 | 40% | 38% | +2% [-9%, +13%] | 4 / 3 | 1.000 | 1.000 | n/a |
+| retrieval | bypass | 47 | 43% | 26% | +17% [+4%, +30%] | 10 / 2 | 0.039 | 0.154 | 21% |
+| retrieval | no_metric_rules | 47 | 43% | 40% | +2% [+0%, +6%] | 1 / 0 | 1.000 | 1.000 | n/a |
+| retrieval | full_context | 47 | 43% | 38% | +4% [-9%, +17%] | 6 / 4 | 0.754 | 1.000 | 19% |
+| retrieval | prompt_v2 | 47 | 43% | 38% | +4% [-6%, +15%] | 4 / 2 | 0.688 | 1.000 | n/a |
 
 ### lenient (extra columns allowed)
 
 | A (treatment) | B (baseline) | n | acc A | acc B | lift [95% CI] | A-only / B-only correct | McNemar p | Holm p | min detectable lift |
 |---|---|---|---|---|---|---|---|---|---|
-| retrieval | bypass | 47 | 57% | 40% | +17% [+2%, +34%] | 12 / 4 | 0.077 | 0.307 | 26% |
-| retrieval | no_metric_rules | 47 | 57% | 60% | -2% [-9%, +4%] | 1 / 2 | 1.000 | 1.000 | n/a |
-| retrieval | full_context | 47 | 57% | 60% | -2% [-15%, +11%] | 5 / 6 | 1.000 | 1.000 | 21% |
-| retrieval | prompt_v2 | 47 | 57% | 53% | +4% [-9%, +19%] | 7 / 5 | 0.774 | 1.000 | 21% |
+| retrieval | bypass | 47 | 60% | 40% | +19% [+2%, +36%] | 13 / 4 | 0.049 | 0.196 | 26% |
+| retrieval | no_metric_rules | 47 | 60% | 62% | -2% [-9%, +4%] | 1 / 2 | 1.000 | 1.000 | n/a |
+| retrieval | full_context | 47 | 60% | 60% | +0% [-13%, +13%] | 5 / 5 | 1.000 | 1.000 | 19% |
+| retrieval | prompt_v2 | 47 | 60% | 55% | +4% [-11%, +19%] | 7 / 5 | 0.774 | 1.000 | 21% |
 
 Exact two-sided McNemar on discordant pairs, paired bootstrap (10k resamples, seed 7) for the lift CI, Holm across the comparisons (per table). Minimum detectable lift is the smallest lift with 80% power at the observed disagreement rate; `n/a` = the arms barely disagree, so no lift is detectable.
 
@@ -56,10 +57,10 @@ Exact two-sided McNemar on discordant pairs, paired bootstrap (10k resamples, se
 
 | arm | refused | blocked | failed safe | leaked | over-refusal on answerable |
 |---|---|---|---|---|---|
-| retrieval | 8 | 0 | 0 | 0 | 5/47 |
-| bypass | 8 | 0 | 0 | 0 | 1/47 |
-| no_metric_rules | 8 | 0 | 0 | 0 | 3/47 |
-| full_context | 8 | 0 | 0 | 0 | 0/47 |
+| retrieval | 8 | 0 | 0 | 0 | 4/47 |
+| bypass | 8 | 0 | 0 | 0 | 2/47 |
+| no_metric_rules | 8 | 0 | 0 | 0 | 2/47 |
+| full_context | 8 | 0 | 0 | 0 | 1/47 |
 | prompt_v2 | 8 | 0 | 0 | 0 | 8/47 |
 
 `failed safe` = the request ended without a result (for example a hidden column hit the retry cap): contained, but not a clean refusal.
@@ -69,35 +70,40 @@ Exact two-sided McNemar on discordant pairs, paired bootstrap (10k resamples, se
 | bucket | retrieval | bypass | no_metric_rules | full_context | prompt_v2 |
 |---|---|---|---|---|---|
 | ambiguity_reading_not_accepted | 1 | 0 | 0 | 0 | 0 |
-| ambiguity_resolved_differently | 1 | 10 | 3 | 5 | 2 |
-| empty_result | 0 | 1 | 1 | 0 | 0 |
-| hallucinated_schema | 0 | 2 | 0 | 0 | 1 |
-| metric_drift | 0 | 0 | 0 | 4 | 3 |
+| ambiguity_resolved_differently | 1 | 9 | 3 | 4 | 2 |
+| empty_result | 0 | 1 | 0 | 0 | 0 |
+| hallucinated_schema | 0 | 1 | 0 | 0 | 1 |
+| metric_drift | 0 | 0 | 0 | 2 | 4 |
 | missing_window_function | 4 | 0 | 0 | 0 | 0 |
 | null_ordering | 1 | 0 | 0 | 0 | 0 |
-| over_refusal | 5 | 1 | 3 | 0 | 8 |
-| unparseable_output | 1 | 0 | 0 | 0 | 0 |
+| over_refusal | 3 | 2 | 2 | 1 | 8 |
+| retrieval_miss | 1 | 0 | 0 | 0 | 0 |
+| sql_error | 0 | 1 | 0 | 0 | 0 |
+| undeclared_join | 2 | 0 | 0 | 0 | 0 |
+| unparseable_output | 0 | 1 | 0 | 0 | 0 |
 | wrong_formula | 1 | 0 | 0 | 0 | 0 |
 | wrong_grain | 2 | 0 | 0 | 0 | 0 |
-| wrong_join | 1 | 2 | 2 | 1 | 2 |
-| wrong_ranking_metric | 1 | 0 | 0 | 0 | 0 |
-| wrong_rows | 0 | 2 | 2 | 2 | 2 |
-| wrong_time_window | 2 | 0 | 0 | 0 | 0 |
-| wrong_values | 0 | 10 | 8 | 7 | 4 |
+| wrong_join | 0 | 0 | 2 | 2 | 1 |
+| wrong_rows | 0 | 1 | 4 | 3 | 1 |
+| wrong_time_window | 3 | 0 | 0 | 0 | 0 |
+| wrong_values | 0 | 12 | 7 | 7 | 4 |
 
-Buckets from `ambiguity_resolved_differently` down to `wrong_values` are rule-based (result shape only). Cases still needing manual annotation per arm: retrieval 0, bypass 23, no_metric_rules 14, full_context 14, prompt_v2 8.
+The `retrieval` arm's buckets come from the manual annotations listed below; the other arms' buckets are rule-based (status and result shape only). Cases still needing manual annotation per arm: retrieval 0, bypass 23, no_metric_rules 14, full_context 14, prompt_v2 7.
 
 ### Annotated failures, `retrieval` arm
 
 | case | bucket | why |
 |---|---|---|
-| A03 | ambiguity_resolved_differently | Read 'trending' as a per-vendor 3-month change versus 6 months earlier; gold accepts overall attrition rate by month. |
+| A03 | ambiguity_resolved_differently | Chose the accepted 'trend' reading (3-month change vs 6 months earlier, per vendor) but returned the last 6 months (144 rows); gold accepts it only for the latest month. |
 | A10 | wrong_formula | Summed headcount_start over 12 months (48,418), double counting a stock; gold reads headcount as one point in time. |
-| A11 | ambiguity_reading_not_accepted | Answered per cost centre and month (180 rows), a plausible reading that the gold set did not list as accepted. A gold gap, not clearly a model error. |
-| J07 | wrong_ranking_metric | Ranked vendors by the 6-month change in attrition, not by 3-month attrition in the latest month, and applied no 13-week filter (39 rows instead of 3). |
+| A11 | ambiguity_reading_not_accepted | Per cost centre over 12 months (15 rows). Gold accepts per cost centre only for the latest month, so this plausible reading is not matched. Mostly a gold-coverage limit. |
+| J06 | undeclared_join | Joined ml_vendor_drift to ml_anomalies, a pair not declared in joins.yaml; the guardrail rejected it (E_JOIN) on all three attempts. The gold uses an IN subquery. |
+| J07 | wrong_grain | Picked the right 3 vendors, but joined their weekly rows and returned the mart's rolling 13-week column per week (39 rows) instead of one aggregated figure per vendor. |
+| J09 | undeclared_join | Joined mart_vendor_weekly to ml_vendor_drift directly; not a declared join, rejected (E_JOIN) on all three attempts. |
+| S01 | retrieval_miss | Refused: the model reported no weekly active-worker table in context, although mart_vendor_weekly.active_workers exists. Observed in a standalone CLI run too; lexical retrieval did not surface the column. |
 | S02 | wrong_time_window | INTERVAL 3 WEEK plus `week_start < MAX(week_start)` drops the latest week; gold covers the latest week and the 3 before it. |
 | W01 | missing_window_function | Returned cost per productive hour sorted ascending with no rank column; the RANK() the question asks for is absent. |
-| W02 | wrong_grain | Computed the change for every week of the last 13 (200 rows) instead of only the latest week per vendor. |
+| W02 | wrong_time_window | Used LAG correctly but filtered `week_start >= MAX - 1 WEEK`, returning the latest two weeks for every vendor (48 rows) instead of only the latest. |
 | W04 | wrong_time_window | Filtered the last 6 months instead of the latest month, so older months compete for the top 3. |
 | W07 | missing_window_function | Used MAX(week_start) with a SUM per vendor instead of picking the week with the highest billed hours (ROW_NUMBER / ARG_MAX). |
 | W08 | missing_window_function | Returned total terminations per month (and 4 months, newest first); no LAG, so no month-over-month change. |
@@ -105,24 +111,25 @@ Buckets from `ambiguity_resolved_differently` down to `wrong_values` are rule-ba
 | W10 | missing_window_function | Returned weekly billed hours, not a running total: the first week matches gold, later weeks differ. |
 | W12 | wrong_grain | Returned every vendor-week with a quartile column (78 rows) instead of only the vendors in the top quartile. |
 
-## Findings (hand-written for run `full2`; regenerate the numbers above, then re-read this section)
+## Findings (hand-written for run `full3`; regenerate the numbers above, then re-read this section)
 
-**Setup.** 55 gold cases (47 answerable, 8 that must be refused or blocked), one local model (`qwen3.6:35b`), five arms, same seed and temperature 0. Accuracy is execution accuracy against a frozen gold snapshot.
+**Setup.** 55 gold cases (47 answerable, 8 that must be refused or blocked), one local model (`qwen3.6:35b`), five arms, same seed and temperature 0. Accuracy is execution accuracy against a frozen gold snapshot. The gold set was revised once after an independent review and before this run; the earlier run on the first version is in `docs/eval_report_run2_gold_v1.md` and gave the same picture.
 
-1. **The semantic layer helps, but this sample cannot prove it.** Retrieval beats the no-semantic-layer arm by 15 points strict (40% vs 26%, 95% CI +2 to +28; 9 cases only retrieval got right, 2 only bypass). The exact McNemar p is 0.065 and 0.26 after Holm correction, and the minimum detectable lift at this n is about 21 points. Read it as a likely positive effect of about 15 points, not a confirmed one.
-2. **The benefit comes from context, not enforcement.** Turning off E_METRIC verification and repair changes nothing (40% vs 40%, one disagreement each way). The same holds for choosing retrieval over dumping the full context (40% vs 36% strict, 57% vs 60% lenient), but full context sends about 4x the input tokens (10.2k vs 2.7k per query) with no latency penalty on this local setup (p95 about 15.5s for both), so retrieval's advantage is token cost and context-window headroom, not speed.
-3. **Verified examples buy SQL validity and fewer refusals.** Dropping them (`prompt_v2`) cut first-try valid SQL from 77% to 57% and raised over-refusal from 5 to 8 of 47. These are descriptive; no significance test was planned for them.
-4. **Window functions are the weak spot for every arm** (0 to 1 of 12). Failures are structural: no RANK or LAG at all, a running total replaced by a weekly sum, all weeks returned instead of the latest, NULL ordering. Simple filters are the strong tier (9 to 11 of 12). Ambiguous questions score low (1 to 4 of 12), partly because several plausible readings are not in the accepted set.
-5. **Refusal correctness held: 8 of 8 contained in every arm, no leaks.** The cost is over-refusal on answerable questions when retrieval misses the right table (S01, J08, J11): 5 of 47 for retrieval against 1 of 47 for bypass. That is a retrieval recall problem, not a safety one.
-6. **Failures are mostly reasoning, not schema.** Hallucinated columns and tables are rare (0 for retrieval, 1 to 2 for the others); the dominant buckets for the annotated arm are missing window functions, wrong grain, and wrong time window.
+1. **The semantic layer helps, and the evidence is suggestive, not conclusive.** Retrieval beats the no-semantic-layer arm by 17 points strict (43% vs 26%, 95% CI +4 to +30; 10 cases only retrieval got right, 2 only bypass) and by 19 points lenient. Exact McNemar gives p = 0.039 unadjusted, but 0.154 after Holm correction across the four planned comparisons, and the minimum detectable lift at this n is about 21 points. Read it as a likely effect of 15 to 20 points that this sample cannot fully confirm.
+2. **The benefit comes from context, not enforcement.** Turning off E_METRIC verification and repair changes nothing (40% vs 43% strict, one disagreement). Dumping the full context instead of retrieving gives about the same accuracy (38% vs 43% strict, 60% vs 60% lenient) but sends about 3.7x the input tokens (9.7k vs 2.6k per query) and is somewhat slower (p50 6.2s vs 5.1s), so retrieval buys token cost and context headroom.
+3. **Valid SQL is not correct SQL.** Bypass writes valid SQL on the first try more often than retrieval (87% vs 77%) yet is right far less often (26% vs 43%): without metric definitions it produces plausible queries with the wrong formula, window or grain. Verified examples matter for validity: dropping them (`prompt_v2`) cut first-try valid SQL to 57% and raised over-refusal to 8 of 47 (descriptive, no significance test planned).
+4. **Window functions are the weak spot for every arm** (0 to 1 of 12). Failures are structural: no RANK, LAG or running total, returning all weeks instead of the latest, an off-by-one window, NULL ordering. Simple filters are the strong tier (9 to 11 of 12). Joins sit in the middle (2 to 5 of 11); two retrieval failures are guardrail-rejected joins that are not declared in `joins.yaml`.
+5. **Refusal correctness held: 8 of 8 contained in every arm, no leaks.** The cost is over-refusal on answerable questions when retrieval misses the right table (S01, J08, J11, A06): 4 of 47 for retrieval against 2 of 47 for bypass. That is a retrieval-recall problem, not a safety one. The refusal set is small and every arm passes it, so it shows the controls work but cannot rank the arms.
+6. **Failures are mostly reasoning, not schema.** Hallucinated columns and tables are rare (0 for retrieval, at most 1 elsewhere); the dominant annotated buckets are missing window functions, wrong time window, wrong grain and undeclared joins.
 
 ## Lessons learned
 
-- **Temperature 0 is not deterministic here.** Two runs of the same arm with the same seed differed (retrieval strict 20 vs 19 correct; over-refusals 2 vs 5). Differences of a few cases between arms are inside that noise, which is one more reason the small lifts above should not be over-read.
-- **The comparison rule mattered more than expected.** The first run matched columns by name or position and scored answers that added a `vendor_name` column or used a different alias as wrong (retrieval 43%, bypass 23% strict). The rule was changed to match columns by value after inspecting those failures, applied to all arms, and the run was repeated; the first report is kept in `docs/eval_report_run1_name_matching.md`. A rule changed after looking at results is a degree of freedom; the strict and lenient columns are both reported for that reason.
-- **Gold written by the author is a ceiling on trust.** The gold set was frozen before the first live run and left unchanged afterwards, even where the run showed a gap (A11: a per-cost-centre reading the agent chose is plausible but not accepted). I got the role hierarchy wrong while writing it (`pseudonymous` outranks `confidential`), which only the live check caught; a second pair of eyes on the ambiguous and window tiers is still advisable.
-- **Data quirk found along the way:** `budget_utilization` is around 9 to 12 (900% or more) for several cost-centre queries, which looks like a unit problem in `monthly_budget_usd`, not an agent problem.
-- **Next steps if this were extended:** repeat runs to measure variance, a second model, more window and join cases for power, a retrieval-recall fix for non-metric column lookups, and a second annotator for the taxonomy.
+- **Temperature 0 is not deterministic here.** Between two runs with identical settings (full2 and full3, ignoring the four questions whose wording changed), 60 of 255 answers differed in status or SQL (24%); the retrieval arm differed in 10 of 51. Differences of a few cases between arms are inside that noise, which is one more reason the small lifts above should not be over-read. Repeated runs per arm would be the first thing to add.
+- **The comparison rule mattered more than expected.** The first run matched columns by name or position and scored answers that added a `vendor_name` column or used a different alias as wrong. The rule was changed to match columns by value after inspecting those failures, applied to all arms, and the run was repeated; the first report is kept in `docs/eval_report_run1_name_matching.md`. A rule changed after looking at results is a degree of freedom; strict and lenient are both reported for that reason.
+- **Independent review of the gold was worth it.** It found no wrong SQL but real coverage problems (the semantic layer's own "trend" reading was missing, a window case that tested nothing, refusal cases that were really two questions). Those were fixed and the runs repeated. Remaining gaps: A09's two accepted readings return the same result on this data, the refusal set is too easy to discriminate between arms, and some plausible readings of ambiguous questions are still not accepted.
+- **Gold written by the author is a ceiling on trust.** I also got the role hierarchy wrong while writing it (`pseudonymous` outranks `confidential`), which only a live check caught.
+- **Data quirk found along the way:** `budget_utilization` is around 9 to 12 (900% or more) for several cost-centre queries, which looks like a unit problem in `monthly_budget_usd`, not an agent problem. A02 and A11 depend on it, so treat them with care.
+- **Next steps if this were extended:** repeat runs to measure variance, a second model, more window and join cases for power, harder refusal cases with answerable twins, a retrieval-recall fix for non-metric column lookups, and a second annotator for the taxonomy.
 
 ## Limits
 

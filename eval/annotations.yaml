@@ -1,18 +1,28 @@
-# Manual error annotations for the production arm (retrieval) of run full2. Key: "<variant>/<case id>".
-# Rule-based buckets (eval/taxonomy.py) only know the result shape; these split wrong window / grain / formula.
-# Only the retrieval arm is annotated; other arms keep their rule-based buckets (marked needs_review in the JSONL).
+# Manual error annotations for the production arm (retrieval) of run full3 (gold d88f5f06...). Key: "<variant>/<case id>".
+# Rule-based buckets (eval/taxonomy.py) only know status and result shape; these split wrong window / grain / formula.
+# Only the retrieval arm is annotated; other arms keep their rule-based buckets (flagged needs_review in the JSONL).
+# Re-annotate after any new run: stale annotations would be applied silently.
+retrieval/S01:
+  bucket: retrieval_miss
+  why: "Refused: the model reported no weekly active-worker table in context, although mart_vendor_weekly.active_workers exists. Observed in a standalone CLI run too; lexical retrieval did not surface the column."
 retrieval/S02:
   bucket: wrong_time_window
   why: "INTERVAL 3 WEEK plus `week_start < MAX(week_start)` drops the latest week; gold covers the latest week and the 3 before it."
+retrieval/J06:
+  bucket: undeclared_join
+  why: "Joined ml_vendor_drift to ml_anomalies, a pair not declared in joins.yaml; the guardrail rejected it (E_JOIN) on all three attempts. The gold uses an IN subquery."
 retrieval/J07:
-  bucket: wrong_ranking_metric
-  why: "Ranked vendors by the 6-month change in attrition, not by 3-month attrition in the latest month, and applied no 13-week filter (39 rows instead of 3)."
+  bucket: wrong_grain
+  why: "Picked the right 3 vendors, but joined their weekly rows and returned the mart's rolling 13-week column per week (39 rows) instead of one aggregated figure per vendor."
+retrieval/J09:
+  bucket: undeclared_join
+  why: "Joined mart_vendor_weekly to ml_vendor_drift directly; not a declared join, rejected (E_JOIN) on all three attempts."
 retrieval/W01:
   bucket: missing_window_function
   why: "Returned cost per productive hour sorted ascending with no rank column; the RANK() the question asks for is absent."
 retrieval/W02:
-  bucket: wrong_grain
-  why: "Computed the change for every week of the last 13 (200 rows) instead of only the latest week per vendor."
+  bucket: wrong_time_window
+  why: "Used LAG correctly but filtered `week_start >= MAX - 1 WEEK`, returning the latest two weeks for every vendor (48 rows) instead of only the latest."
 retrieval/W04:
   bucket: wrong_time_window
   why: "Filtered the last 6 months instead of the latest month, so older months compete for the top 3."
@@ -33,10 +43,10 @@ retrieval/W12:
   why: "Returned every vendor-week with a quartile column (78 rows) instead of only the vendors in the top quartile."
 retrieval/A03:
   bucket: ambiguity_resolved_differently
-  why: "Read 'trending' as a per-vendor 3-month change versus 6 months earlier; gold accepts overall attrition rate by month."
+  why: "Chose the accepted 'trend' reading (3-month change vs 6 months earlier, per vendor) but returned the last 6 months (144 rows); gold accepts it only for the latest month."
 retrieval/A10:
   bucket: wrong_formula
   why: "Summed headcount_start over 12 months (48,418), double counting a stock; gold reads headcount as one point in time."
 retrieval/A11:
   bucket: ambiguity_reading_not_accepted
-  why: "Answered per cost centre and month (180 rows), a plausible reading that the gold set did not list as accepted. A gold gap, not clearly a model error."
+  why: "Per cost centre over 12 months (15 rows). Gold accepts per cost centre only for the latest month, so this plausible reading is not matched. Mostly a gold-coverage limit."
