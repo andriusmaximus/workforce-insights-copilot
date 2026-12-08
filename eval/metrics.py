@@ -76,12 +76,34 @@ def _select(cols: Sequence[str], rows: Sequence[dict], names: Sequence[str]) -> 
     return [tuple(r.get(c) for c in picked) for r in rows]
 
 
+def _col_signature(values: Sequence[Any], digits: int) -> list:
+    return sorted(((v is None, type(v).__name__, str(v)) for v in (norm_value(x, digits) for x in values)))
+
+
+def _align_by_values(gold_rows: list[tuple], got_cols: Sequence[str], got_rows: Sequence[dict],
+                     digits: int) -> list[int] | None:
+    """Alias-insensitive column matching: map each gold column to an unused agent column holding the same
+    multiset of values. None if some gold column has no counterpart. Same rows required (checked by caller)."""
+    sigs = [_col_signature([r.get(c) for r in got_rows], digits) for c in got_cols]
+    used: set[int] = set()
+    out: list[int] = []
+    for j in range(len(gold_rows[0]) if gold_rows else 0):
+        want = _col_signature([r[j] for r in gold_rows], digits)
+        hit = next((i for i, sg in enumerate(sigs) if i not in used and sg == want), None)
+        if hit is None:
+            return None
+        used.add(hit)
+        out.append(hit)
+    return out if gold_rows else None
+
+
 def compare_results(gold_cols: Sequence[str], gold_rows: Sequence[dict], got_cols: Sequence[str],
                     got_rows: Sequence[dict], spec: CompareSpec = CompareSpec()) -> Match:
     """Result-set equality on the gold's key+value columns.
 
-    Columns are matched by name (case-insensitive); if the agent used other aliases but returned the same
-    NUMBER of columns, they are matched by position (strict). Extra agent columns pass only the lenient score.
+    Columns are matched by name (case-insensitive); otherwise by VALUES (each gold column must find an agent
+    column with the same multiset of values, whatever it is called). Extra agent columns pass only the lenient
+    score. Introduced after the first live run showed alias/extra-name-column answers scored as wrong.
     Rows compare as a multiset unless `order_sensitive`. Floats compare after rounding to `tol`.
     """
     want = [*spec.key_cols, *spec.value_cols] or list(gold_cols)
@@ -94,11 +116,14 @@ def compare_results(gold_cols: Sequence[str], gold_rows: Sequence[dict], got_col
     if by_name is not None:
         got = by_name
         superset = len(got_cols) > len(want)
-    elif len(got_cols) == len(gold_cols):
-        idx = [list(gold_cols).index(next(c for c in gold_cols if c.lower() == w.lower())) for w in want]
-        got = [tuple(r.get(got_cols[i]) for i in idx) for r in got_rows]
     else:
-        return Match(False, False, "column_set_mismatch")
+        if len(got_rows) != len(gold_rows):
+            return Match(False, False, "empty_result" if not got_rows else "row_count_mismatch")
+        idx = _align_by_values(g, got_cols, got_rows, digits)
+        if idx is None:
+            return Match(False, False, "column_set_mismatch" if len(got_cols) < len(want) else "value_mismatch")
+        got = [tuple(r.get(got_cols[i]) for i in idx) for r in got_rows]
+        superset = len(got_cols) > len(want)
 
     gn = [tuple(norm_value(v, digits) for v in r) for r in g]
     on = [tuple(norm_value(v, digits) for v in r) for r in got]

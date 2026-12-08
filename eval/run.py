@@ -31,6 +31,7 @@ from nl2sql.hooks import ListAudit
 RUNS = gold.ROOT / "eval" / "runs"
 ANNOTATIONS = gold.ROOT / "eval" / "annotations.yaml"
 DEFAULT_MD = gold.ROOT / "docs" / "eval_report.md"
+RESULT_ROWS_KEPT = 200          # stored per answer so a run can be re-scored offline
 
 
 def read_done(path: Path) -> tuple[list[dict], set[tuple[str, str]]]:
@@ -44,7 +45,30 @@ def run_case(agent: NL2SQLAgent, case: gold.Case, snap: dict, meta: dict, annota
     cl = apply_annotations(classify(s), meta["variant"], case.id, annotations)
     return {**meta, **asdict(s), "role": case.role, "taxonomy": cl.bucket, "needs_review": cl.needs_review,
             "mode": ans.mode, "prompt_variant": ans.prompt_variant, "sql": ans.sql,
-            "assumptions": ans.assumptions, "bq_cost_usd": bq_cost_usd(ans.bytes_processed)}
+            "assumptions": ans.assumptions, "bq_cost_usd": bq_cost_usd(ans.bytes_processed),
+            "attempts_detail": [{"sql": a.sql, "codes": a.codes} for a in ans.attempts],
+            "result": {"columns": ans.columns, "rows": ans.rows[:RESULT_ROWS_KEPT]}}
+
+
+def rescore(rows: list[dict], cases: list[gold.Case], snap: dict, annotations: dict | None) -> list[dict]:
+    """Re-run scoring and classification on stored answers (no LLM, no BigQuery). Used when the comparison
+    rule changes; the model's answers are the evidence and stay untouched."""
+    from types import SimpleNamespace
+
+    from nl2sql.models import Attempt
+    by_id = {c.id: c for c in cases}
+    out = []
+    for r in rows:
+        c = by_id[r["case_id"]]
+        ans = SimpleNamespace(
+            status=r["status"], error_kind=r["error_kind"], rows=r["result"]["rows"], columns=r["result"]["columns"],
+            attempts=[Attempt(sql=a["sql"], codes=a["codes"]) for a in r["attempts_detail"]],
+            assumptions=r["assumptions"], latency_s=r["latency_s"], in_tokens=r["in_tokens"],
+            out_tokens=r["out_tokens"], bytes_processed=r["bytes_processed"])
+        s = score_case(c, ans, snap.get(c.id))
+        cl = apply_annotations(classify(s), r["variant"], c.id, annotations)
+        out.append({**r, **asdict(s), "taxonomy": cl.bucket, "needs_review": cl.needs_review})
+    return out
 
 
 def oracle_llm(cases: list[gold.Case], model, cfg) -> fakes.QuestionLLM:
@@ -84,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, help="first N gold cases only (smoke run)")
     ap.add_argument("--embeddings", action="store_true", help="use Ollama embeddings for retrieval (default: lexical)")
     ap.add_argument("--run-id", help="resume or name a run")
+    ap.add_argument("--rescore", action="store_true", help="re-score the stored answers of --run-id; no model calls")
     ap.add_argument("--local", action="store_true")
     ap.add_argument("--no-bq", action="store_true", help="do not write wf_ops.eval_runs")
     ap.add_argument("--md", default=str(DEFAULT_MD))
@@ -130,7 +155,14 @@ def main(argv: list[str] | None = None) -> int:
                                            embeddings=a.embeddings, llm=llm)
 
     rows = list(done_rows)
-    for v in chosen:
+    if a.rescore:
+        if not a.run_id or not done_rows:
+            print("--rescore needs an existing --run-id", file=sys.stderr)
+            return 2
+        rows = rescore(done_rows, gold.load(), snap, annotations)
+        out_path.write_text("".join(json.dumps(r, default=str) + "\n" for r in rows))
+        chosen = [v for v in chosen if v.label in {r["variant"] for r in rows}]
+    for v in ([] if a.rescore else chosen):
         agent = make_agent(v)
         meta = {"run_id": run_id, "variant": v.label, "model": cfg.model, "seed": cfg.seed, "gold_hash": ghash,
                 "config_hash": variants.config_hash(cfg, v, ghash, a.embeddings)}
@@ -146,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
 
     scoped = [r for r in rows if r["variant"] in {v.label for v in chosen} and r["case_id"] in {c.id for c in cases}]
     md = report.render(scoped, run_id=run_id, gold_hash=ghash, comparisons=variants.COMPARISONS,
-                       kpi_ids={c.id for c in gold.load() if c.kpi}, model=cfg.model)
+                       kpi_ids={c.id for c in gold.load() if c.kpi}, model=cfg.model, annotations=annotations)
     if not a.local:
         Path(a.md).parent.mkdir(parents=True, exist_ok=True)
         Path(a.md).write_text(md)

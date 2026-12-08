@@ -1,0 +1,42 @@
+# Manual error annotations for the production arm (retrieval) of run full2. Key: "<variant>/<case id>".
+# Rule-based buckets (eval/taxonomy.py) only know the result shape; these split wrong window / grain / formula.
+# Only the retrieval arm is annotated; other arms keep their rule-based buckets (marked needs_review in the JSONL).
+retrieval/S02:
+  bucket: wrong_time_window
+  why: "INTERVAL 3 WEEK plus `week_start < MAX(week_start)` drops the latest week; gold covers the latest week and the 3 before it."
+retrieval/J07:
+  bucket: wrong_ranking_metric
+  why: "Ranked vendors by the 6-month change in attrition, not by 3-month attrition in the latest month, and applied no 13-week filter (39 rows instead of 3)."
+retrieval/W01:
+  bucket: missing_window_function
+  why: "Returned cost per productive hour sorted ascending with no rank column; the RANK() the question asks for is absent."
+retrieval/W02:
+  bucket: wrong_grain
+  why: "Computed the change for every week of the last 13 (200 rows) instead of only the latest week per vendor."
+retrieval/W04:
+  bucket: wrong_time_window
+  why: "Filtered the last 6 months instead of the latest month, so older months compete for the top 3."
+retrieval/W07:
+  bucket: missing_window_function
+  why: "Used MAX(week_start) with a SUM per vendor instead of picking the week with the highest billed hours (ROW_NUMBER / ARG_MAX)."
+retrieval/W08:
+  bucket: missing_window_function
+  why: "Returned total terminations per month (and 4 months, newest first); no LAG, so no month-over-month change."
+retrieval/W09:
+  bucket: null_ordering
+  why: "ORDER BY ... ASC puts the NULL change of month 0 first in BigQuery; filtering NULLs would have given month 1."
+retrieval/W10:
+  bucket: missing_window_function
+  why: "Returned weekly billed hours, not a running total: the first week matches gold, later weeks differ."
+retrieval/W12:
+  bucket: wrong_grain
+  why: "Returned every vendor-week with a quartile column (78 rows) instead of only the vendors in the top quartile."
+retrieval/A03:
+  bucket: ambiguity_resolved_differently
+  why: "Read 'trending' as a per-vendor 3-month change versus 6 months earlier; gold accepts overall attrition rate by month."
+retrieval/A10:
+  bucket: wrong_formula
+  why: "Summed headcount_start over 12 months (48,418), double counting a stock; gold reads headcount as one point in time."
+retrieval/A11:
+  bucket: ambiguity_reading_not_accepted
+  why: "Answered per cost centre and month (180 rows), a plausible reading that the gold set did not list as accepted. A gold gap, not clearly a model error."

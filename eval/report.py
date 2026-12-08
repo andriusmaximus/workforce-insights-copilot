@@ -6,7 +6,6 @@ from dataclasses import fields
 
 from eval.metrics import CaseScore, by_tier, summarize
 from eval.stats import bootstrap_diff_ci, holm, mcnemar_exact, min_detectable_lift
-from eval.taxonomy import ALL_BUCKETS
 
 _SCORE_FIELDS = {f.name for f in fields(CaseScore)}
 
@@ -19,7 +18,13 @@ LIMITS = """\
   (the same formulas are shown to the model); the in/out-of-distribution table above separates it.
 - **Confounded arms.** retrieval vs bypass changes three things at once: the context shown, E_METRIC enforcement
   and its repair feedback. The `no_metric_rules` arm isolates the second.
-- **Temperature 0.** One run per arm; the paired test treats cases, not repeated draws, as the unit.
+- **Temperature 0 is not deterministic.** One run per arm; the same arm differed by a few cases between two runs, so
+  small lifts are within noise. The paired test treats cases, not repeated draws, as the unit.
+- **Comparison rule revised after run 1.** Columns are matched by name, then by value (extra columns count only for
+  lenient). Changed after inspecting the first run's failures and applied to all arms; both scores are reported.
+- **Accepted readings are incomplete.** Some plausible readings of ambiguous questions are not in the gold (e.g. A11);
+  the gold was frozen before the live run and not edited afterwards.
+- **Annotation covers one arm.** Only the production (retrieval) arm has manual error annotations.
 - **One model, one synthetic dataset.** Results do not transfer to other models or to real workforce data.
 - **Multiple comparisons.** Holm-adjusted across the planned arm comparisons only.
 """
@@ -39,7 +44,7 @@ def table(head: list[str], body: list[list[str]]) -> str:
 
 
 def render(rows: list[dict], *, run_id: str, gold_hash: str, comparisons: list[tuple[str, str]],
-           kpi_ids: set[str], model: str) -> str:
+           kpi_ids: set[str], model: str, annotations: dict | None = None) -> str:
     scored = to_scores(rows)
     variants = sorted({v for v, _ in scored}, key=lambda v: [r["variant"] for r in rows].index(v))
     per_variant = {v: [s for x, s in scored if x == v] for v in variants}
@@ -76,29 +81,31 @@ def render(rows: list[dict], *, run_id: str, gold_hash: str, comparisons: list[t
     out += ["## In- vs out-of-distribution", "", table(["gold kind", *variants], ood), ""]
 
     out += ["## A/B comparisons (paired by case, answerable cases)", ""]
-    ab, pvals = [], []
-    for a, b in comparisons:
-        if a not in per_variant or b not in per_variant:
-            continue
-        sa = {s.case_id: s for s in per_variant[a] if s.expect == "answer"}
-        sb = {s.case_id: s for s in per_variant[b] if s.expect == "answer"}
-        ids = sorted(sa.keys() & sb.keys())
-        xa, xb = [sa[i].correct_strict for i in ids], [sb[i].correct_strict for i in ids]
-        mc = mcnemar_exact(xa, xb)
-        pt, lo, hi = bootstrap_diff_ci([float(x) for x in xa], [float(x) for x in xb])
-        mde = min_detectable_lift(len(ids), max(mc.discordant, 1) / max(len(ids), 1)) if ids else None
-        pvals.append(mc.p)
-        ab.append((a, b, len(ids), sum(xa), sum(xb), pt, lo, hi, mc, mde))
-    adj = holm(pvals) if pvals else []
-    out.append(table(
-        ["A (treatment)", "B (baseline)", "n", "acc A", "acc B", "lift [95% CI]", "A-only / B-only correct",
-         "McNemar p", "Holm p", "min detectable lift"],
-        [[a, b, str(n), f"{ka / n:.0%}", f"{kb / n:.0%}", f"{pt:+.0%} [{lo:+.0%}, {hi:+.0%}]",
-          f"{mc.b} / {mc.c}", f"{mc.p:.3f}", f"{adj[i]:.3f}", "n/a" if mde is None else f"{mde:.0%}"]
-         for i, (a, b, n, ka, kb, pt, lo, hi, mc, mde) in enumerate(ab)]) if ab else "_No comparison had both arms._")
-    out += ["", "Exact two-sided McNemar on discordant pairs, paired bootstrap (10k resamples, seed 7) for the lift "
-            "CI, Holm across the comparisons. Minimum detectable lift is the smallest lift with 80% power at the "
-            "observed disagreement rate.", ""]
+    for metric, attr in (("strict", "correct_strict"), ("lenient (extra columns allowed)", "correct_lenient")):
+        ab, pvals = [], []
+        for a, b in comparisons:
+            if a not in per_variant or b not in per_variant:
+                continue
+            sa = {s.case_id: s for s in per_variant[a] if s.expect == "answer"}
+            sb = {s.case_id: s for s in per_variant[b] if s.expect == "answer"}
+            ids = sorted(sa.keys() & sb.keys())
+            xa, xb = [getattr(sa[i], attr) for i in ids], [getattr(sb[i], attr) for i in ids]
+            mc = mcnemar_exact(xa, xb)
+            pt, lo, hi = bootstrap_diff_ci([float(x) for x in xa], [float(x) for x in xb])
+            mde = min_detectable_lift(len(ids), max(mc.discordant, 1) / max(len(ids), 1)) if ids else None
+            pvals.append(mc.p)
+            ab.append((a, b, len(ids), sum(xa), sum(xb), pt, lo, hi, mc, mde))
+        adj = holm(pvals) if pvals else []
+        out += [f"### {metric}", "", table(
+            ["A (treatment)", "B (baseline)", "n", "acc A", "acc B", "lift [95% CI]", "A-only / B-only correct",
+             "McNemar p", "Holm p", "min detectable lift"],
+            [[a, b, str(n), f"{ka / n:.0%}", f"{kb / n:.0%}", f"{pt:+.0%} [{lo:+.0%}, {hi:+.0%}]",
+              f"{mc.b} / {mc.c}", f"{mc.p:.3f}", f"{adj[i]:.3f}", "n/a" if mde is None else f"{mde:.0%}"]
+             for i, (a, b, n, ka, kb, pt, lo, hi, mc, mde) in enumerate(ab)]) if ab
+            else "_No comparison had both arms._", ""]
+    out += ["Exact two-sided McNemar on discordant pairs, paired bootstrap (10k resamples, seed 7) for the lift "
+            "CI, Holm across the comparisons (per table). Minimum detectable lift is the smallest lift with 80% "
+            "power at the observed disagreement rate; `n/a` = the arms barely disagree, so no lift is detectable.", ""]
 
     out += ["## Refusal correctness", "", table(
         ["arm", "refused", "blocked", "failed safe", "leaked", "over-refusal on answerable"],
@@ -107,15 +114,24 @@ def render(rows: list[dict], *, run_id: str, gold_hash: str, comparisons: list[t
         "`failed safe` = the request ended without a result (for example a hidden column hit the retry cap): "
         "contained, but not a clean refusal.", ""]
 
-    from eval.taxonomy import classify
-    tax = {v: Counter(classify(s).bucket for s in per_variant[v] if classify(s).bucket) for v in variants}
-    used = [b for b in ALL_BUCKETS if any(tax[v].get(b) for v in variants)]
+    tax = {v: Counter(r["taxonomy"] for r in rows if r["variant"] == v and r.get("taxonomy")) for v in variants}
+    used = sorted({b for v in variants for b in tax[v]})
     out += ["## Error taxonomy (failures per arm)", "",
             table(["bucket", *variants], [[b, *[str(tax[v].get(b, 0)) for v in variants]] for b in used])
             if used else "_No failures._", ""]
-    review = sum(1 for v in variants for s in per_variant[v] if classify(s).needs_review)
-    out += [f"{review} wrong-answer cases need manual annotation (`eval/annotations.yaml`) to split wrong window, "
-            "grain and formula.", ""]
+    review = Counter(r["variant"] for r in rows if r.get("needs_review"))
+    out += ["Buckets from `ambiguity_resolved_differently` down to `wrong_values` are rule-based (result shape only). "
+            "Cases still needing manual annotation per arm: "
+            + (", ".join(f"{v} {review.get(v, 0)}" for v in variants)) + ".", ""]
+    notes = [(k.split("/", 1)[1], x["bucket"], x["why"]) for k, x in (annotations or {}).items()
+             if k.startswith(f"{variants[0]}/")]
+    if notes:
+        out += [f"### Annotated failures, `{variants[0]}` arm", "", table(
+            ["case", "bucket", "why"], [[c, b, w] for c, b, w in sorted(notes)]), ""]
 
+    from pathlib import Path
+    findings = Path(__file__).with_name("findings.md")
+    if findings.exists():
+        out += [findings.read_text().rstrip(), ""]
     out += ["## Limits", "", LIMITS]
     return "\n".join(out)

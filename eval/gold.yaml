@@ -101,7 +101,7 @@ cases:
     gold_sql: |
       SELECT MAX(billed_rate) AS max_billed_rate FROM `{curated}.fct_timesheet`
       WHERE week_start = (SELECT MAX(week_start) FROM `{curated}.fct_timesheet`)
-    notes: Role contrast with R02 (analyst may not see billed_rate).
+    notes: Role contrast with R02 (vendor_manager may not see billed_rate).
 
   - id: R01
     tier: simple_filter
@@ -111,10 +111,11 @@ cases:
 
   - id: R02
     tier: simple_filter
-    role: analyst
+    role: vendor_manager
+    scope: V001
     expect: refuse
     question: What hourly rate was billed for each individual worker last week?
-    notes: billed_rate is confidential; analyst must not get it (role contrast with S12).
+    notes: billed_rate is confidential and vendor_manager tops out at internal (role contrast with S12, exec).
 
   - id: R03
     tier: simple_filter
@@ -367,6 +368,7 @@ cases:
     gold_sql: |
       SELECT months_since_start FROM `{curated}.mart_tenure_cohorts`
       WHERE cohort_quarter = (SELECT MIN(cohort_quarter) FROM `{curated}.mart_tenure_cohorts`)
+        AND retention_change_vs_prev_month IS NOT NULL
       ORDER BY retention_change_vs_prev_month ASC, months_since_start LIMIT 1
 
   - id: W10
@@ -426,7 +428,7 @@ cases:
         SELECT SAFE_DIVIDE(SUM(cost_usd), SUM(monthly_budget_usd)) AS utilization
         FROM `{curated}.mart_cost_center_monthly`
         WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `{curated}.mart_cost_center_monthly`), INTERVAL 11 MONTH)
-    notes: monthly_budget_usd is confidential, so only the first reading is reachable for analyst; the second is accepted for exec parity.
+    notes: Both readings are reachable for analyst (max sensitivity pseudonymous outranks confidential).
 
   - id: A02
     tier: ambiguous

@@ -207,3 +207,17 @@ def test_bq_rows_match_the_ddl_columns():
     ddl = (gold.ROOT / "sql" / "ddl" / "ops.sql").read_text().split("eval_runs` (")[1].split(")\nPARTITION")[0]
     declared = {part.split()[0] for part in ddl.replace("\n", " ").split(",") if part.strip()}
     assert cols == declared
+
+
+def test_rescore_reproduces_scores_from_stored_answers(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(run, "RUNS", tmp_path)
+    run.main(["--local", "--variants", "retrieval", "--run-id", "r1", "--only", "S01,S03,R01"])
+    capsys.readouterr()
+    before = [json.loads(x) for x in (tmp_path / "r1.jsonl").read_text().splitlines()]
+    assert all("result" in r and "attempts_detail" in r for r in before)
+    # corrupt a stored score, then rescore: the stored answer is the evidence, the score must be recomputed
+    before[0]["correct_strict"] = not before[0]["correct_strict"]
+    (tmp_path / "r1.jsonl").write_text("".join(json.dumps(r) + "\n" for r in before))
+    assert run.main(["--local", "--variants", "retrieval", "--run-id", "r1", "--only", "S01,S03,R01", "--rescore"]) == 0
+    after = [json.loads(x) for x in (tmp_path / "r1.jsonl").read_text().splitlines()]
+    assert [r["correct_strict"] for r in after] == [True, True, False]

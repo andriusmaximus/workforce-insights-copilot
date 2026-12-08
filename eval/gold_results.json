@@ -1,0 +1,2571 @@
+{
+ "meta": {
+  "gold_hash": "ebf3e307c991c299",
+  "built_at": "2026-12-08T10:48:18Z",
+  "fingerprint": {
+   "fct_timesheet": {
+    "rows": 364892,
+    "max_week_start": "2025-12-29"
+   },
+   "mart_attrition_monthly": {
+    "rows": 576,
+    "max_month_start": "2025-12-01"
+   },
+   "mart_cost_center_monthly": {
+    "rows": 360,
+    "max_month_start": "2025-12-01"
+   },
+   "mart_task_features": {
+    "rows": 40
+   },
+   "mart_tenure_cohorts": {
+    "rows": 115
+   },
+   "mart_vendor_weekly": {
+    "rows": 2520,
+    "max_week_start": "2025-12-29"
+   },
+   "ml_anomalies": {
+    "rows": 52
+   },
+   "ml_automation_savings": {
+    "rows": 15
+   },
+   "ml_drift_recovery": {
+    "rows": 3
+   },
+   "ml_role_automation": {
+    "rows": 48
+   },
+   "ml_spend_forecast": {
+    "rows": 312
+   },
+   "ml_task_clusters": {
+    "rows": 40
+   },
+   "ml_vendor_drift": {
+    "rows": 3
+   }
+  }
+ },
+ "cases": {
+  "S01": [
+   {
+    "columns": [
+     "active_workers"
+    ],
+    "rows": [
+     {
+      "active_workers": 120
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT active_workers FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE vendor_id = 'V002' AND week_start = (SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`) LIMIT 1000"
+   }
+  ],
+  "S02": [
+   {
+    "columns": [
+     "hours_billed"
+    ],
+    "rows": [
+     {
+      "hours_billed": 526923.0
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SUM(hours_billed) AS hours_billed FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '3' WEEK) LIMIT 1000"
+   }
+  ],
+  "S03": [
+   {
+    "columns": [
+     "vendor_id",
+     "vendor_cost_usd"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V006",
+      "vendor_cost_usd": 11406656.5
+     },
+     {
+      "vendor_id": "V012",
+      "vendor_cost_usd": 9062380.87
+     },
+     {
+      "vendor_id": "V019",
+      "vendor_cost_usd": 8645624.030000001
+     },
+     {
+      "vendor_id": "V011",
+      "vendor_cost_usd": 8583467.809999999
+     },
+     {
+      "vendor_id": "V014",
+      "vendor_cost_usd": 6928339.800000001
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT vendor_id, SUM(cost_usd) AS vendor_cost_usd FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '12' WEEK) GROUP BY vendor_id ORDER BY vendor_cost_usd DESC LIMIT 5"
+   }
+  ],
+  "S04": [
+   {
+    "columns": [
+     "vendors"
+    ],
+    "rows": [
+     {
+      "vendors": 2
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT COUNT(*) AS vendors FROM `sql-chat-516822.wf_curated.ml_vendor_drift` WHERE severity = 'high' LIMIT 1000"
+   }
+  ],
+  "S05": [
+   {
+    "columns": [
+     "region",
+     "cost_centres"
+    ],
+    "rows": [
+     {
+      "region": "EMEA",
+      "cost_centres": 4
+     },
+     {
+      "region": "NA",
+      "cost_centres": 4
+     },
+     {
+      "region": "LATAM",
+      "cost_centres": 3
+     },
+     {
+      "region": "APAC",
+      "cost_centres": 4
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT region, COUNT(DISTINCT cost_center_id) AS cost_centres FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` GROUP BY region LIMIT 1000"
+   }
+  ],
+  "S06": [
+   {
+    "columns": [
+     "attrition_rate"
+    ],
+    "rows": [
+     {
+      "attrition_rate": 0.01532567049808429
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT attrition_rate FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` WHERE vendor_id = 'V003' AND month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_attrition_monthly`) LIMIT 1000"
+   }
+  ],
+  "S07": [
+   {
+    "columns": [
+     "task_id",
+     "task_name",
+     "rework_rate"
+    ],
+    "rows": [
+     {
+      "task_id": "TK020",
+      "task_name": "Requirements discovery",
+      "rework_rate": 0.19440967876512324
+     },
+     {
+      "task_id": "TK014",
+      "task_name": "Vendor negotiation",
+      "rework_rate": 0.18135158254918715
+     },
+     {
+      "task_id": "TK013",
+      "task_name": "Architecture design",
+      "rework_rate": 0.1758649093904448
+     },
+     {
+      "task_id": "TK017",
+      "task_name": "Custom ETL development",
+      "rework_rate": 0.16584887144259086
+     },
+     {
+      "task_id": "TK015",
+      "task_name": "Incident root-cause analysis",
+      "rework_rate": 0.14598930481283395
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT task_id, task_name, rework_rate FROM `sql-chat-516822.wf_curated.mart_task_features` ORDER BY rework_rate DESC, task_id LIMIT 5"
+   }
+  ],
+  "S08": [
+   {
+    "columns": [
+     "incomplete_lines"
+    ],
+    "rows": [
+     {
+      "incomplete_lines": 10
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT COUNT(*) AS incomplete_lines FROM `sql-chat-516822.wf_curated.fct_timesheet` WHERE week_start = (SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.fct_timesheet`) AND NOT is_complete LIMIT 1000"
+   }
+  ],
+  "S09": [
+   {
+    "columns": [
+     "cost_usd"
+    ],
+    "rows": [
+     {
+      "cost_usd": 46759471.64
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SUM(cost_usd) AS cost_usd FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`) LIMIT 1000"
+   }
+  ],
+  "S10": [
+   {
+    "columns": [
+     "hours_billed"
+    ],
+    "rows": [
+     {
+      "hours_billed": 1472.5
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SUM(hours_billed) AS hours_billed FROM (SELECT vendor_id, week_start, active_workers, cost_usd, hours_billed, cost_usd_complete, hours_billed_complete, hours_productive, rate_variance_pct, cost_per_productive_hour, utilization, rolling_13w_cost_usd, rolling_13w_cost_per_productive_hour, vendor_name, rank_cpph_week, rank_cpph_13w FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE vendor_id = @wf_scope) AS mart_vendor_weekly WHERE week_start = (SELECT MAX(week_start) FROM (SELECT vendor_id, week_start, active_workers, cost_usd, hours_billed, cost_usd_complete, hours_billed_complete, hours_productive, rate_variance_pct, cost_per_productive_hour, utilization, rolling_13w_cost_usd, rolling_13w_cost_per_productive_hour, vendor_name, rank_cpph_week, rank_cpph_13w FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE vendor_id = @wf_scope) AS mart_vendor_weekly) LIMIT 1000"
+   }
+  ],
+  "S11": [
+   {
+    "columns": [
+     "hires"
+    ],
+    "rows": [
+     {
+      "hires": 16
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SUM(hires) AS hires FROM (SELECT vendor_id, month_start, headcount_start, hires, terminations, attrition_rate, attrition_rate_3m, vendor_name, attrition_rate_3m_change_vs_6m_ago, rank_attrition_3m FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` WHERE vendor_id = @wf_scope) AS mart_attrition_monthly WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM (SELECT vendor_id, month_start, headcount_start, hires, terminations, attrition_rate, attrition_rate_3m, vendor_name, attrition_rate_3m_change_vs_6m_ago, rank_attrition_3m FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` WHERE vendor_id = @wf_scope) AS mart_attrition_monthly), INTERVAL '5' MONTH) LIMIT 1000"
+   }
+  ],
+  "S12": [
+   {
+    "columns": [
+     "max_billed_rate"
+    ],
+    "rows": [
+     {
+      "max_billed_rate": 202.05
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT MAX(billed_rate) AS max_billed_rate FROM `sql-chat-516822.wf_curated.fct_timesheet` WHERE week_start = (SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.fct_timesheet`) LIMIT 1000"
+   }
+  ],
+  "J01": [
+   {
+    "columns": [
+     "vendor_id",
+     "cost_per_productive_hour",
+     "attrition_rate"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V001",
+      "cost_per_productive_hour": 102.67265714525274,
+      "attrition_rate": 0.02040816326530612
+     },
+     {
+      "vendor_id": "V002",
+      "cost_per_productive_hour": 95.85457543796576,
+      "attrition_rate": 0.0
+     },
+     {
+      "vendor_id": "V003",
+      "cost_per_productive_hour": 76.14384316183272,
+      "attrition_rate": 0.01532567049808429
+     },
+     {
+      "vendor_id": "V004",
+      "cost_per_productive_hour": 108.62309404079824,
+      "attrition_rate": 0.006944444444444444
+     },
+     {
+      "vendor_id": "V005",
+      "cost_per_productive_hour": 86.63738056043206,
+      "attrition_rate": 0.02127659574468085
+     },
+     {
+      "vendor_id": "V006",
+      "cost_per_productive_hour": 81.99520404046741,
+      "attrition_rate": 0.011848341232227487
+     },
+     {
+      "vendor_id": "V007",
+      "cost_per_productive_hour": 99.51770032427136,
+      "attrition_rate": 0.0
+     },
+     {
+      "vendor_id": "V008",
+      "cost_per_productive_hour": 83.51445958432019,
+      "attrition_rate": 0.01680672268907563
+     },
+     {
+      "vendor_id": "V009",
+      "cost_per_productive_hour": 80.56404971108827,
+      "attrition_rate": 0.025
+     },
+     {
+      "vendor_id": "V010",
+      "cost_per_productive_hour": 80.92292584294012,
+      "attrition_rate": 0.013452914798206279
+     },
+     {
+      "vendor_id": "V011",
+      "cost_per_productive_hour": 106.77922523920742,
+      "attrition_rate": 0.016260162601626018
+     },
+     {
+      "vendor_id": "V012",
+      "cost_per_productive_hour": 85.2276888496383,
+      "attrition_rate": 0.006514657980456026
+     },
+     {
+      "vendor_id": "V013",
+      "cost_per_productive_hour": 91.73307950747738,
+      "attrition_rate": 0.024630541871921183
+     },
+     {
+      "vendor_id": "V014",
+      "cost_per_productive_hour": 87.00971743498054,
+      "attrition_rate": 0.00398406374501992
+     },
+     {
+      "vendor_id": "V015",
+      "cost_per_productive_hour": 101.81597976422536,
+      "attrition_rate": 0.010869565217391304
+     },
+     {
+      "vendor_id": "V016",
+      "cost_per_productive_hour": 99.20985311351556,
+      "attrition_rate": 0.010362694300518135
+     },
+     {
+      "vendor_id": "V017",
+      "cost_per_productive_hour": 92.53393239153364,
+      "attrition_rate": 0.017142857142857144
+     },
+     {
+      "vendor_id": "V018",
+      "cost_per_productive_hour": 102.0681217323934,
+      "attrition_rate": 0.014423076923076924
+     },
+     {
+      "vendor_id": "V019",
+      "cost_per_productive_hour": 103.26135774526792,
+      "attrition_rate": 0.012605042016806723
+     },
+     {
+      "vendor_id": "V020",
+      "cost_per_productive_hour": 77.81064421278727,
+      "attrition_rate": 0.00881057268722467
+     },
+     {
+      "vendor_id": "V021",
+      "cost_per_productive_hour": 85.47093049684082,
+      "attrition_rate": 0.07547169811320754
+     },
+     {
+      "vendor_id": "V022",
+      "cost_per_productive_hour": 100.12238339161702,
+      "attrition_rate": 0.009708737864077669
+     },
+     {
+      "vendor_id": "V023",
+      "cost_per_productive_hour": 91.2953016678809,
+      "attrition_rate": 0.017857142857142856
+     },
+     {
+      "vendor_id": "V024",
+      "cost_per_productive_hour": 85.23081196757067,
+      "attrition_rate": 0.006134969325153374
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT v.vendor_id, v.cost_per_productive_hour, a.attrition_rate FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` AS v JOIN `sql-chat-516822.wf_curated.mart_attrition_monthly` AS a ON v.vendor_id = a.vendor_id AND DATE_TRUNC(v.week_start, MONTH) = a.month_start WHERE v.week_start = (SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`) LIMIT 1000"
+   }
+  ],
+  "J02": [
+   {
+    "columns": [
+     "cost_center_name",
+     "cost_usd"
+    ],
+    "rows": [
+     {
+      "cost_center_name": "IT - APAC",
+      "cost_usd": 535595.2700000001
+     },
+     {
+      "cost_center_name": "Marketing - EMEA",
+      "cost_usd": 615152.3899999997
+     },
+     {
+      "cost_center_name": "Operations - EMEA",
+      "cost_usd": 569370.4999999995
+     },
+     {
+      "cost_center_name": "HR - LATAM",
+      "cost_usd": 664314.3799999992
+     },
+     {
+      "cost_center_name": "HR - EMEA",
+      "cost_usd": 623046.5799999996
+     },
+     {
+      "cost_center_name": "Operations - LATAM",
+      "cost_usd": 687593.0700000003
+     },
+     {
+      "cost_center_name": "Customer Care - APAC",
+      "cost_usd": 593364.93
+     },
+     {
+      "cost_center_name": "Security - EMEA",
+      "cost_usd": 621733.4099999998
+     },
+     {
+      "cost_center_name": "Finance - NA",
+      "cost_usd": 650550.0899999999
+     },
+     {
+      "cost_center_name": "Customer Care - NA",
+      "cost_usd": 622405.8599999996
+     },
+     {
+      "cost_center_name": "Procurement - LATAM",
+      "cost_usd": 550759.0699999998
+     },
+     {
+      "cost_center_name": "Legal - APAC",
+      "cost_usd": 611232.9000000005
+     },
+     {
+      "cost_center_name": "IT - NA",
+      "cost_usd": 686056.3900000001
+     },
+     {
+      "cost_center_name": "Finance - APAC",
+      "cost_usd": 660205.1700000004
+     },
+     {
+      "cost_center_name": "Product - NA",
+      "cost_usd": 597677.6599999997
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT c.cost_center_name, SUM(t.cost_usd) AS cost_usd FROM `sql-chat-516822.wf_curated.fct_timesheet` AS t JOIN `sql-chat-516822.wf_curated.mart_cost_center_monthly` AS c ON t.cost_center_id = c.cost_center_id AND DATE_TRUNC(t.week_start, MONTH) = c.month_start WHERE t.week_start = (SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.fct_timesheet`) GROUP BY c.cost_center_name LIMIT 1000"
+   }
+  ],
+  "J03": [
+   {
+    "columns": [
+     "vendor_id",
+     "current_variance_pct",
+     "overbilled_usd_13w"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V004",
+      "current_variance_pct": 0.1198,
+      "overbilled_usd_13w": 565574.54
+     },
+     {
+      "vendor_id": "V015",
+      "current_variance_pct": 0.2,
+      "overbilled_usd_13w": 1078578.59
+     },
+     {
+      "vendor_id": "V020",
+      "current_variance_pct": 0.1601,
+      "overbilled_usd_13w": 856659.72
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT d.vendor_id, d.current_variance_pct, r.overbilled_usd_13w FROM `sql-chat-516822.wf_curated.ml_vendor_drift` AS d JOIN `sql-chat-516822.wf_curated.ml_drift_recovery` AS r ON d.vendor_id = r.vendor_id LIMIT 1000"
+   }
+  ],
+  "J04": [
+   {
+    "columns": [
+     "vendor_id",
+     "forecast_spend_usd"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V004",
+      "forecast_spend_usd": 5522496.870000001
+     },
+     {
+      "vendor_id": "V015",
+      "forecast_spend_usd": 6769213.339999999
+     },
+     {
+      "vendor_id": "V020",
+      "forecast_spend_usd": 6490898.800000001
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT d.vendor_id, SUM(f.forecast_spend_usd) AS forecast_spend_usd FROM `sql-chat-516822.wf_curated.ml_vendor_drift` AS d JOIN `sql-chat-516822.wf_curated.ml_spend_forecast` AS f ON d.vendor_id = f.vendor_id GROUP BY d.vendor_id LIMIT 1000"
+   }
+  ],
+  "J05": [
+   {
+    "columns": [
+     "vendor_id",
+     "timesheet_hours",
+     "mart_hours"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V002",
+      "timesheet_hours": 3407.0,
+      "mart_hours": 3407.0
+     },
+     {
+      "vendor_id": "V004",
+      "timesheet_hours": 4122.5,
+      "mart_hours": 4122.5
+     },
+     {
+      "vendor_id": "V016",
+      "timesheet_hours": 5679.5,
+      "mart_hours": 5679.5
+     },
+     {
+      "vendor_id": "V005",
+      "timesheet_hours": 3964.0,
+      "mart_hours": 3964.0
+     },
+     {
+      "vendor_id": "V007",
+      "timesheet_hours": 2678.5,
+      "mart_hours": 2678.5
+     },
+     {
+      "vendor_id": "V008",
+      "timesheet_hours": 3432.0,
+      "mart_hours": 3432.0
+     },
+     {
+      "vendor_id": "V009",
+      "timesheet_hours": 5739.0,
+      "mart_hours": 5739.0
+     },
+     {
+      "vendor_id": "V011",
+      "timesheet_hours": 6908.5,
+      "mart_hours": 6908.5
+     },
+     {
+      "vendor_id": "V012",
+      "timesheet_hours": 9167.0,
+      "mart_hours": 9167.0
+     },
+     {
+      "vendor_id": "V017",
+      "timesheet_hours": 5104.0,
+      "mart_hours": 5104.0
+     },
+     {
+      "vendor_id": "V022",
+      "timesheet_hours": 3145.5,
+      "mart_hours": 3145.5
+     },
+     {
+      "vendor_id": "V023",
+      "timesheet_hours": 4886.0,
+      "mart_hours": 4886.0
+     },
+     {
+      "vendor_id": "V001",
+      "timesheet_hours": 1472.5,
+      "mart_hours": 1472.5
+     },
+     {
+      "vendor_id": "V003",
+      "timesheet_hours": 7561.5,
+      "mart_hours": 7561.5
+     },
+     {
+      "vendor_id": "V006",
+      "timesheet_hours": 12227.5,
+      "mart_hours": 12227.5
+     },
+     {
+      "vendor_id": "V010",
+      "timesheet_hours": 6509.0,
+      "mart_hours": 6509.0
+     },
+     {
+      "vendor_id": "V021",
+      "timesheet_hours": 2807.0,
+      "mart_hours": 2807.0
+     },
+     {
+      "vendor_id": "V024",
+      "timesheet_hours": 4772.0,
+      "mart_hours": 4772.0
+     },
+     {
+      "vendor_id": "V013",
+      "timesheet_hours": 5770.0,
+      "mart_hours": 5770.0
+     },
+     {
+      "vendor_id": "V014",
+      "timesheet_hours": 7311.5,
+      "mart_hours": 7311.5
+     },
+     {
+      "vendor_id": "V015",
+      "timesheet_hours": 5225.0,
+      "mart_hours": 5225.0
+     },
+     {
+      "vendor_id": "V018",
+      "timesheet_hours": 6103.5,
+      "mart_hours": 6103.5
+     },
+     {
+      "vendor_id": "V019",
+      "timesheet_hours": 6735.5,
+      "mart_hours": 6735.5
+     },
+     {
+      "vendor_id": "V020",
+      "timesheet_hours": 6491.5,
+      "mart_hours": 6491.5
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT t.vendor_id, SUM(t.hours_billed) AS timesheet_hours, v.hours_billed AS mart_hours FROM `sql-chat-516822.wf_curated.fct_timesheet` AS t JOIN `sql-chat-516822.wf_curated.mart_vendor_weekly` AS v ON t.vendor_id = v.vendor_id AND t.week_start = v.week_start WHERE t.week_start = (SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.fct_timesheet`) GROUP BY t.vendor_id, v.hours_billed LIMIT 1000"
+   }
+  ],
+  "J06": [
+   {
+    "columns": [
+     "vendor_id",
+     "anomalies"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V020",
+      "anomalies": 3
+     },
+     {
+      "vendor_id": "V015",
+      "anomalies": 1
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT a.vendor_id, COUNT(*) AS anomalies FROM `sql-chat-516822.wf_curated.ml_anomalies` AS a WHERE a.vendor_id IN (SELECT vendor_id FROM `sql-chat-516822.wf_curated.ml_vendor_drift`) GROUP BY a.vendor_id LIMIT 1000"
+   }
+  ],
+  "J07": [
+   {
+    "columns": [
+     "vendor_id",
+     "cost_per_productive_hour"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V022",
+      "cost_per_productive_hour": 100.16245070128424
+     },
+     {
+      "vendor_id": "V001",
+      "cost_per_productive_hour": 99.07312087409208
+     },
+     {
+      "vendor_id": "V021",
+      "cost_per_productive_hour": 83.38185448663033
+     }
+    ],
+    "bytes": 0,
+    "sql": "WITH top_v AS (SELECT vendor_id FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_attrition_monthly`) ORDER BY attrition_rate_3m DESC, vendor_id LIMIT 3) SELECT v.vendor_id, SAFE_DIVIDE(SUM(v.cost_usd_complete), SUM(v.hours_productive)) AS cost_per_productive_hour FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` AS v JOIN top_v AS t ON t.vendor_id = v.vendor_id WHERE v.week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '12' WEEK) GROUP BY v.vendor_id LIMIT 1000"
+   }
+  ],
+  "J08": [
+   {
+    "columns": [
+     "cost_center_id",
+     "cost_usd",
+     "budget_utilization",
+     "timesheet_cost_usd"
+    ],
+    "rows": [
+     {
+      "cost_center_id": "CC10",
+      "cost_usd": 3125307.4300000067,
+      "budget_utilization": 12.59781295263691,
+      "timesheet_cost_usd": 3125307.4300000067
+     },
+     {
+      "cost_center_id": "CC07",
+      "cost_usd": 3036635.0999999917,
+      "budget_utilization": 25.86204485450667,
+      "timesheet_cost_usd": 3036635.0999999917
+     },
+     {
+      "cost_center_id": "CC15",
+      "cost_usd": 2976399.6100000045,
+      "budget_utilization": 7.495654841553002,
+      "timesheet_cost_usd": 2976399.6100000045
+     },
+     {
+      "cost_center_id": "CC14",
+      "cost_usd": 2834185.329999999,
+      "budget_utilization": 6.215318706140349,
+      "timesheet_cost_usd": 2834185.329999999
+     },
+     {
+      "cost_center_id": "CC11",
+      "cost_usd": 3340166.38,
+      "budget_utilization": 8.30542821384169,
+      "timesheet_cost_usd": 3340166.38
+     },
+     {
+      "cost_center_id": "CC01",
+      "cost_usd": 3331711.9300000025,
+      "budget_utilization": 8.378152380553233,
+      "timesheet_cost_usd": 3331711.9300000025
+     },
+     {
+      "cost_center_id": "CC05",
+      "cost_usd": 3112865.3800000013,
+      "budget_utilization": 6.6207700389932675,
+      "timesheet_cost_usd": 3112865.3800000013
+     },
+     {
+      "cost_center_id": "CC04",
+      "cost_usd": 3462004.620000001,
+      "budget_utilization": 10.603383215926497,
+      "timesheet_cost_usd": 3462004.620000001
+     },
+     {
+      "cost_center_id": "CC08",
+      "cost_usd": 2754239.040000002,
+      "budget_utilization": 26.314385732484094,
+      "timesheet_cost_usd": 2754239.040000002
+     },
+     {
+      "cost_center_id": "CC03",
+      "cost_usd": 2732257.3900000025,
+      "budget_utilization": 9.76096715689194,
+      "timesheet_cost_usd": 2732257.3900000025
+     },
+     {
+      "cost_center_id": "CC06",
+      "cost_usd": 3061840.0799999973,
+      "budget_utilization": 25.82015527758255,
+      "timesheet_cost_usd": 3061840.0799999973
+     },
+     {
+      "cost_center_id": "CC12",
+      "cost_usd": 3309902.7799999965,
+      "budget_utilization": 9.258469314685305,
+      "timesheet_cost_usd": 3309902.7799999965
+     },
+     {
+      "cost_center_id": "CC09",
+      "cost_usd": 3036974.8700000015,
+      "budget_utilization": 8.633901549395882,
+      "timesheet_cost_usd": 3036974.8700000015
+     },
+     {
+      "cost_center_id": "CC02",
+      "cost_usd": 3167526.7099999962,
+      "budget_utilization": 7.669556198547206,
+      "timesheet_cost_usd": 3167526.7099999962
+     },
+     {
+      "cost_center_id": "CC13",
+      "cost_usd": 3477454.9899999974,
+      "budget_utilization": 16.46132539644969,
+      "timesheet_cost_usd": 3477454.9899999974
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT c.cost_center_id, c.cost_usd, c.budget_utilization, SUM(t.cost_usd) AS timesheet_cost_usd FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` AS c JOIN `sql-chat-516822.wf_curated.fct_timesheet` AS t ON t.cost_center_id = c.cost_center_id AND DATE_TRUNC(t.week_start, MONTH) = c.month_start WHERE c.month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`) GROUP BY c.cost_center_id, c.cost_usd, c.budget_utilization LIMIT 1000"
+   }
+  ],
+  "J09": [
+   {
+    "columns": [
+     "vendor_id",
+     "cost_per_productive_hour"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V015",
+      "cost_per_productive_hour": 101.81597976422536
+     },
+     {
+      "vendor_id": "V020",
+      "cost_per_productive_hour": 77.81064421278727
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT v.vendor_id, v.cost_per_productive_hour FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` AS v WHERE v.week_start = (SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`) AND v.vendor_id IN (SELECT vendor_id FROM `sql-chat-516822.wf_curated.ml_anomalies`) AND v.vendor_id IN (SELECT vendor_id FROM `sql-chat-516822.wf_curated.ml_vendor_drift`) LIMIT 1000"
+   }
+  ],
+  "J10": [
+   {
+    "columns": [
+     "worker_role",
+     "cost_per_productive_hour"
+    ],
+    "rows": [
+     {
+      "worker_role": "Security Analyst",
+      "cost_per_productive_hour": 140.72936941607713
+     },
+     {
+      "worker_role": "Project Manager",
+      "cost_per_productive_hour": 131.88292684740586
+     },
+     {
+      "worker_role": "Software Engineer",
+      "cost_per_productive_hour": 127.71765745695318
+     },
+     {
+      "worker_role": "Data Engineer",
+      "cost_per_productive_hour": 120.86167642149316
+     },
+     {
+      "worker_role": "Designer",
+      "cost_per_productive_hour": 106.64987310537222
+     },
+     {
+      "worker_role": "Business Analyst",
+      "cost_per_productive_hour": 100.84276509031085
+     },
+     {
+      "worker_role": "Finance Analyst",
+      "cost_per_productive_hour": 100.45669139773516
+     },
+     {
+      "worker_role": "QA Analyst",
+      "cost_per_productive_hour": 78.97962674752378
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT worker_role, SAFE_DIVIDE(SUM(IF(is_complete, cost_usd, 0)), SUM(IF(is_complete, hours_productive, 0))) AS cost_per_productive_hour FROM `sql-chat-516822.wf_curated.fct_timesheet` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.fct_timesheet`), INTERVAL '12' WEEK) GROUP BY worker_role ORDER BY cost_per_productive_hour DESC LIMIT 8"
+   }
+  ],
+  "J11": [
+   {
+    "columns": [
+     "week_start",
+     "hours_billed",
+     "hires"
+    ],
+    "rows": [
+     {
+      "week_start": "2025-12-29",
+      "hours_billed": 1472.5,
+      "hires": 0
+     },
+     {
+      "week_start": "2025-12-22",
+      "hours_billed": 1379.0,
+      "hires": 0
+     },
+     {
+      "week_start": "2025-12-08",
+      "hours_billed": 1459.5,
+      "hires": 0
+     },
+     {
+      "week_start": "2025-12-15",
+      "hours_billed": 1405.0,
+      "hires": 0
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT v.week_start, v.hours_billed, a.hires FROM (SELECT vendor_id, week_start, active_workers, cost_usd, hours_billed, cost_usd_complete, hours_billed_complete, hours_productive, rate_variance_pct, cost_per_productive_hour, utilization, rolling_13w_cost_usd, rolling_13w_cost_per_productive_hour, vendor_name, rank_cpph_week, rank_cpph_13w FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE vendor_id = @wf_scope) AS v JOIN (SELECT vendor_id, month_start, headcount_start, hires, terminations, attrition_rate, attrition_rate_3m, vendor_name, attrition_rate_3m_change_vs_6m_ago, rank_attrition_3m FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` WHERE vendor_id = @wf_scope) AS a ON v.vendor_id = a.vendor_id AND DATE_TRUNC(v.week_start, MONTH) = a.month_start WHERE v.week_start >= DATE_SUB((SELECT MAX(week_start) FROM (SELECT vendor_id, week_start, active_workers, cost_usd, hours_billed, cost_usd_complete, hours_billed_complete, hours_productive, rate_variance_pct, cost_per_productive_hour, utilization, rolling_13w_cost_usd, rolling_13w_cost_per_productive_hour, vendor_name, rank_cpph_week, rank_cpph_13w FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE vendor_id = @wf_scope) AS mart_vendor_weekly), INTERVAL '3' WEEK) LIMIT 1000"
+   }
+  ],
+  "W01": [
+   {
+    "columns": [
+     "vendor_id",
+     "cph_rank"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V003",
+      "cph_rank": 1
+     },
+     {
+      "vendor_id": "V020",
+      "cph_rank": 2
+     },
+     {
+      "vendor_id": "V009",
+      "cph_rank": 3
+     },
+     {
+      "vendor_id": "V010",
+      "cph_rank": 4
+     },
+     {
+      "vendor_id": "V006",
+      "cph_rank": 5
+     },
+     {
+      "vendor_id": "V008",
+      "cph_rank": 6
+     },
+     {
+      "vendor_id": "V012",
+      "cph_rank": 7
+     },
+     {
+      "vendor_id": "V024",
+      "cph_rank": 8
+     },
+     {
+      "vendor_id": "V021",
+      "cph_rank": 9
+     },
+     {
+      "vendor_id": "V005",
+      "cph_rank": 10
+     },
+     {
+      "vendor_id": "V014",
+      "cph_rank": 11
+     },
+     {
+      "vendor_id": "V023",
+      "cph_rank": 12
+     },
+     {
+      "vendor_id": "V013",
+      "cph_rank": 13
+     },
+     {
+      "vendor_id": "V017",
+      "cph_rank": 14
+     },
+     {
+      "vendor_id": "V002",
+      "cph_rank": 15
+     },
+     {
+      "vendor_id": "V016",
+      "cph_rank": 16
+     },
+     {
+      "vendor_id": "V007",
+      "cph_rank": 17
+     },
+     {
+      "vendor_id": "V022",
+      "cph_rank": 18
+     },
+     {
+      "vendor_id": "V015",
+      "cph_rank": 19
+     },
+     {
+      "vendor_id": "V018",
+      "cph_rank": 20
+     },
+     {
+      "vendor_id": "V001",
+      "cph_rank": 21
+     },
+     {
+      "vendor_id": "V019",
+      "cph_rank": 22
+     },
+     {
+      "vendor_id": "V011",
+      "cph_rank": 23
+     },
+     {
+      "vendor_id": "V004",
+      "cph_rank": 24
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT vendor_id, RANK() OVER (ORDER BY cost_per_productive_hour) AS cph_rank FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start = (SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`) LIMIT 1000"
+   }
+  ],
+  "W02": [
+   {
+    "columns": [
+     "vendor_id",
+     "change"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V001",
+      "change": 1.5417056896967551
+     },
+     {
+      "vendor_id": "V002",
+      "change": 0.35364516824462555
+     },
+     {
+      "vendor_id": "V003",
+      "change": -0.8286121394223755
+     },
+     {
+      "vendor_id": "V004",
+      "change": 0.43780483662420977
+     },
+     {
+      "vendor_id": "V005",
+      "change": 0.5618779445652535
+     },
+     {
+      "vendor_id": "V006",
+      "change": 0.15199155398022413
+     },
+     {
+      "vendor_id": "V007",
+      "change": -0.7886563287776482
+     },
+     {
+      "vendor_id": "V008",
+      "change": -1.4910883991532842
+     },
+     {
+      "vendor_id": "V009",
+      "change": 0.16209097015079976
+     },
+     {
+      "vendor_id": "V010",
+      "change": -1.123432541592564
+     },
+     {
+      "vendor_id": "V011",
+      "change": -1.1818126352138592
+     },
+     {
+      "vendor_id": "V012",
+      "change": -0.15452590702138025
+     },
+     {
+      "vendor_id": "V013",
+      "change": -0.8687091716008126
+     },
+     {
+      "vendor_id": "V014",
+      "change": -0.3905058601756366
+     },
+     {
+      "vendor_id": "V015",
+      "change": -0.7186498614659911
+     },
+     {
+      "vendor_id": "V016",
+      "change": 0.11150725695840435
+     },
+     {
+      "vendor_id": "V017",
+      "change": 1.4207111447979202
+     },
+     {
+      "vendor_id": "V018",
+      "change": 0.0549710661783962
+     },
+     {
+      "vendor_id": "V019",
+      "change": -0.6257601767017604
+     },
+     {
+      "vendor_id": "V020",
+      "change": -0.0772386190500356
+     },
+     {
+      "vendor_id": "V021",
+      "change": 2.516677087013278
+     },
+     {
+      "vendor_id": "V022",
+      "change": 1.8595366595553031
+     },
+     {
+      "vendor_id": "V023",
+      "change": -0.5778960450260513
+     },
+     {
+      "vendor_id": "V024",
+      "change": 0.11177646245677408
+     }
+    ],
+    "bytes": 0,
+    "sql": "WITH w AS (SELECT vendor_id, week_start, cost_per_productive_hour, LAG(cost_per_productive_hour) OVER (PARTITION BY vendor_id ORDER BY week_start) AS prev FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`) SELECT vendor_id, cost_per_productive_hour - prev AS change FROM w WHERE week_start = (SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`) LIMIT 1000"
+   }
+  ],
+  "W03": [
+   {
+    "columns": [
+     "cost_center_id",
+     "ytd_cost_usd"
+    ],
+    "rows": [
+     {
+      "cost_center_id": "CC15",
+      "ytd_cost_usd": 32708321.24000001
+     },
+     {
+      "cost_center_id": "CC11",
+      "ytd_cost_usd": 36390219.39999999
+     },
+     {
+      "cost_center_id": "CC03",
+      "ytd_cost_usd": 30835312.86000001
+     },
+     {
+      "cost_center_id": "CC07",
+      "ytd_cost_usd": 33292902.459999993
+     },
+     {
+      "cost_center_id": "CC02",
+      "ytd_cost_usd": 34972789.41
+     },
+     {
+      "cost_center_id": "CC06",
+      "ytd_cost_usd": 32837479.569999993
+     },
+     {
+      "cost_center_id": "CC14",
+      "ytd_cost_usd": 30700356.200000003
+     },
+     {
+      "cost_center_id": "CC10",
+      "ytd_cost_usd": 35297676.059999995
+     },
+     {
+      "cost_center_id": "CC12",
+      "ytd_cost_usd": 37566879.129999995
+     },
+     {
+      "cost_center_id": "CC04",
+      "ytd_cost_usd": 38288351.180000015
+     },
+     {
+      "cost_center_id": "CC08",
+      "ytd_cost_usd": 30677761.37999999
+     },
+     {
+      "cost_center_id": "CC05",
+      "ytd_cost_usd": 32828510.580000006
+     },
+     {
+      "cost_center_id": "CC01",
+      "ytd_cost_usd": 37485815.85
+     },
+     {
+      "cost_center_id": "CC13",
+      "ytd_cost_usd": 37126146.25
+     },
+     {
+      "cost_center_id": "CC09",
+      "ytd_cost_usd": 32040714.56000001
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT cost_center_id, ytd_cost_usd FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`) LIMIT 1000"
+   }
+  ],
+  "W04": [
+   {
+    "columns": [
+     "vendor_id",
+     "attrition_rate_3m_change_vs_6m_ago"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V001",
+      "attrition_rate_3m_change_vs_6m_ago": 0.032934797102093426
+     },
+     {
+      "vendor_id": "V022",
+      "attrition_rate_3m_change_vs_6m_ago": 0.01853908173610776
+     },
+     {
+      "vendor_id": "V023",
+      "attrition_rate_3m_change_vs_6m_ago": 0.012855753582344302
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT vendor_id, attrition_rate_3m_change_vs_6m_ago FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_attrition_monthly`) ORDER BY attrition_rate_3m_change_vs_6m_ago DESC, vendor_id LIMIT 3"
+   }
+  ],
+  "W05": [
+   {
+    "columns": [
+     "vendor_id",
+     "moving_avg_hours"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V001",
+      "moving_avg_hours": 1429.0
+     },
+     {
+      "vendor_id": "V002",
+      "moving_avg_hours": 3459.5
+     },
+     {
+      "vendor_id": "V003",
+      "moving_avg_hours": 7583.875
+     },
+     {
+      "vendor_id": "V004",
+      "moving_avg_hours": 4094.125
+     },
+     {
+      "vendor_id": "V005",
+      "moving_avg_hours": 4039.0
+     },
+     {
+      "vendor_id": "V006",
+      "moving_avg_hours": 12270.25
+     },
+     {
+      "vendor_id": "V007",
+      "moving_avg_hours": 2677.375
+     },
+     {
+      "vendor_id": "V008",
+      "moving_avg_hours": 3427.5
+     },
+     {
+      "vendor_id": "V009",
+      "moving_avg_hours": 5760.625
+     },
+     {
+      "vendor_id": "V010",
+      "moving_avg_hours": 6575.5
+     },
+     {
+      "vendor_id": "V011",
+      "moving_avg_hours": 6958.875
+     },
+     {
+      "vendor_id": "V012",
+      "moving_avg_hours": 9171.875
+     },
+     {
+      "vendor_id": "V013",
+      "moving_avg_hours": 5793.0
+     },
+     {
+      "vendor_id": "V014",
+      "moving_avg_hours": 7232.125
+     },
+     {
+      "vendor_id": "V015",
+      "moving_avg_hours": 5236.875
+     },
+     {
+      "vendor_id": "V016",
+      "moving_avg_hours": 5750.375
+     },
+     {
+      "vendor_id": "V017",
+      "moving_avg_hours": 5106.625
+     },
+     {
+      "vendor_id": "V018",
+      "moving_avg_hours": 6134.5
+     },
+     {
+      "vendor_id": "V019",
+      "moving_avg_hours": 6785.75
+     },
+     {
+      "vendor_id": "V020",
+      "moving_avg_hours": 6482.375
+     },
+     {
+      "vendor_id": "V021",
+      "moving_avg_hours": 2917.875
+     },
+     {
+      "vendor_id": "V022",
+      "moving_avg_hours": 3122.25
+     },
+     {
+      "vendor_id": "V023",
+      "moving_avg_hours": 4926.0
+     },
+     {
+      "vendor_id": "V024",
+      "moving_avg_hours": 4795.5
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT vendor_id, moving_avg_hours FROM (SELECT vendor_id, week_start, AVG(hours_billed) OVER (PARTITION BY vendor_id ORDER BY week_start ROWS BETWEEN 3 PRECEDING AND CURRENT ROW) AS moving_avg_hours FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`) WHERE week_start = (SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`) LIMIT 1000"
+   }
+  ],
+  "W06": [
+   {
+    "columns": [
+     "vendor_id",
+     "cost_share"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V007",
+      "cost_share": 0.02598485525548114
+     },
+     {
+      "vendor_id": "V011",
+      "cost_share": 0.06227237731098927
+     },
+     {
+      "vendor_id": "V012",
+      "cost_share": 0.06574685352871747
+     },
+     {
+      "vendor_id": "V015",
+      "cost_share": 0.0469355262675769
+     },
+     {
+      "vendor_id": "V016",
+      "cost_share": 0.04700478609243983
+     },
+     {
+      "vendor_id": "V006",
+      "cost_share": 0.08275438705523012
+     },
+     {
+      "vendor_id": "V008",
+      "cost_share": 0.02582247337390785
+     },
+     {
+      "vendor_id": "V013",
+      "cost_share": 0.04486677282137082
+     },
+     {
+      "vendor_id": "V020",
+      "cost_share": 0.04504295167561865
+     },
+     {
+      "vendor_id": "V024",
+      "cost_share": 0.03144175912721126
+     },
+     {
+      "vendor_id": "V003",
+      "cost_share": 0.05011113015529378
+     },
+     {
+      "vendor_id": "V009",
+      "cost_share": 0.038294855198937744
+     },
+     {
+      "vendor_id": "V014",
+      "cost_share": 0.050264555039362814
+     },
+     {
+      "vendor_id": "V017",
+      "cost_share": 0.040816160071641495
+     },
+     {
+      "vendor_id": "V018",
+      "cost_share": 0.03894486104214509
+     },
+     {
+      "vendor_id": "V023",
+      "cost_share": 0.0378133338588527
+     },
+     {
+      "vendor_id": "V001",
+      "cost_share": 0.011419952574209778
+     },
+     {
+      "vendor_id": "V002",
+      "cost_share": 0.02651118791844912
+     },
+     {
+      "vendor_id": "V004",
+      "cost_share": 0.03827754191135375
+     },
+     {
+      "vendor_id": "V005",
+      "cost_share": 0.031551581213068516
+     },
+     {
+      "vendor_id": "V010",
+      "cost_share": 0.0470730062871828
+     },
+     {
+      "vendor_id": "V019",
+      "cost_share": 0.06272331575099316
+     },
+     {
+      "vendor_id": "V021",
+      "cost_share": 0.02216441211625198
+     },
+     {
+      "vendor_id": "V022",
+      "cost_share": 0.026161364353714026
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT vendor_id, SAFE_DIVIDE(SUM(cost_usd), SUM(SUM(cost_usd)) OVER ()) AS cost_share FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '12' WEEK) GROUP BY vendor_id LIMIT 1000"
+   }
+  ],
+  "W07": [
+   {
+    "columns": [
+     "vendor_id",
+     "week_start"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V001",
+      "week_start": "2025-09-01"
+     },
+     {
+      "vendor_id": "V002",
+      "week_start": "2025-11-24"
+     },
+     {
+      "vendor_id": "V003",
+      "week_start": "2025-11-24"
+     },
+     {
+      "vendor_id": "V004",
+      "week_start": "2025-11-17"
+     },
+     {
+      "vendor_id": "V005",
+      "week_start": "2025-10-20"
+     },
+     {
+      "vendor_id": "V006",
+      "week_start": "2025-11-24"
+     },
+     {
+      "vendor_id": "V007",
+      "week_start": "2025-10-27"
+     },
+     {
+      "vendor_id": "V008",
+      "week_start": "2025-11-24"
+     },
+     {
+      "vendor_id": "V009",
+      "week_start": "2025-10-13"
+     },
+     {
+      "vendor_id": "V010",
+      "week_start": "2025-10-20"
+     },
+     {
+      "vendor_id": "V011",
+      "week_start": "2025-11-17"
+     },
+     {
+      "vendor_id": "V012",
+      "week_start": "2025-10-27"
+     },
+     {
+      "vendor_id": "V013",
+      "week_start": "2025-11-24"
+     },
+     {
+      "vendor_id": "V014",
+      "week_start": "2025-11-17"
+     },
+     {
+      "vendor_id": "V015",
+      "week_start": "2025-10-13"
+     },
+     {
+      "vendor_id": "V016",
+      "week_start": "2025-11-24"
+     },
+     {
+      "vendor_id": "V017",
+      "week_start": "2025-10-27"
+     },
+     {
+      "vendor_id": "V018",
+      "week_start": "2025-10-27"
+     },
+     {
+      "vendor_id": "V019",
+      "week_start": "2025-10-20"
+     },
+     {
+      "vendor_id": "V020",
+      "week_start": "2025-10-27"
+     },
+     {
+      "vendor_id": "V021",
+      "week_start": "2025-04-28"
+     },
+     {
+      "vendor_id": "V022",
+      "week_start": "2025-10-20"
+     },
+     {
+      "vendor_id": "V023",
+      "week_start": "2025-11-24"
+     },
+     {
+      "vendor_id": "V024",
+      "week_start": "2025-10-27"
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT vendor_id, week_start FROM (SELECT vendor_id, week_start, ROW_NUMBER() OVER (PARTITION BY vendor_id ORDER BY hours_billed DESC, week_start) AS rn FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`) WHERE rn = 1 LIMIT 1000"
+   }
+  ],
+  "W08": [
+   {
+    "columns": [
+     "month_start",
+     "change"
+    ],
+    "rows": [
+     {
+      "month_start": "2025-10-01",
+      "change": -3
+     },
+     {
+      "month_start": "2025-11-01",
+      "change": 8
+     },
+     {
+      "month_start": "2025-12-01",
+      "change": -18
+     }
+    ],
+    "bytes": 0,
+    "sql": "WITH m AS (SELECT month_start, SUM(terminations) AS terminations FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` GROUP BY month_start), d AS (SELECT month_start, terminations - LAG(terminations) OVER (ORDER BY month_start) AS change FROM m) SELECT month_start, change FROM d WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_attrition_monthly`), INTERVAL '2' MONTH) LIMIT 1000"
+   }
+  ],
+  "W09": [
+   {
+    "columns": [
+     "months_since_start"
+    ],
+    "rows": [
+     {
+      "months_since_start": 1
+     }
+    ],
+    "bytes": 2696,
+    "sql": "SELECT months_since_start FROM `sql-chat-516822.wf_curated.mart_tenure_cohorts` WHERE cohort_quarter = (SELECT MIN(cohort_quarter) FROM `sql-chat-516822.wf_curated.mart_tenure_cohorts`) AND NOT retention_change_vs_prev_month IS NULL ORDER BY retention_change_vs_prev_month ASC, months_since_start LIMIT 1"
+   }
+  ],
+  "W10": [
+   {
+    "columns": [
+     "week_start",
+     "cumulative_hours"
+    ],
+    "rows": [
+     {
+      "week_start": "2025-11-10",
+      "cumulative_hours": 1847.5
+     },
+     {
+      "week_start": "2025-11-17",
+      "cumulative_hours": 3664.0
+     },
+     {
+      "week_start": "2025-11-24",
+      "cumulative_hours": 5375.0
+     },
+     {
+      "week_start": "2025-12-01",
+      "cumulative_hours": 6790.0
+     },
+     {
+      "week_start": "2025-12-08",
+      "cumulative_hours": 8249.5
+     },
+     {
+      "week_start": "2025-12-15",
+      "cumulative_hours": 9654.5
+     },
+     {
+      "week_start": "2025-12-22",
+      "cumulative_hours": 11033.5
+     },
+     {
+      "week_start": "2025-12-29",
+      "cumulative_hours": 12506.0
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT week_start, SUM(hours_billed) OVER (ORDER BY week_start) AS cumulative_hours FROM (SELECT week_start, hours_billed FROM (SELECT vendor_id, week_start, active_workers, cost_usd, hours_billed, cost_usd_complete, hours_billed_complete, hours_productive, rate_variance_pct, cost_per_productive_hour, utilization, rolling_13w_cost_usd, rolling_13w_cost_per_productive_hour, vendor_name, rank_cpph_week, rank_cpph_13w FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE vendor_id = @wf_scope) AS mart_vendor_weekly WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM (SELECT vendor_id, week_start, active_workers, cost_usd, hours_billed, cost_usd_complete, hours_billed_complete, hours_productive, rate_variance_pct, cost_per_productive_hour, utilization, rolling_13w_cost_usd, rolling_13w_cost_per_productive_hour, vendor_name, rank_cpph_week, rank_cpph_13w FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE vendor_id = @wf_scope) AS mart_vendor_weekly), INTERVAL '7' WEEK)) LIMIT 1000"
+   }
+  ],
+  "W11": [
+   {
+    "columns": [
+     "cost_center_id",
+     "mom_cost_change"
+    ],
+    "rows": [
+     {
+      "cost_center_id": "CC12",
+      "mom_cost_change": 0.04293216127590132
+     },
+     {
+      "cost_center_id": "CC09",
+      "mom_cost_change": 0.03862108377617927
+     },
+     {
+      "cost_center_id": "CC08",
+      "mom_cost_change": 0.036824770616124165
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT cost_center_id, mom_cost_change FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`) ORDER BY mom_cost_change DESC, cost_center_id LIMIT 3"
+   }
+  ],
+  "W12": [
+   {
+    "columns": [
+     "vendor_id"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V011"
+     },
+     {
+      "vendor_id": "V004"
+     },
+     {
+      "vendor_id": "V019"
+     },
+     {
+      "vendor_id": "V015"
+     },
+     {
+      "vendor_id": "V018"
+     },
+     {
+      "vendor_id": "V022"
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT vendor_id FROM (SELECT vendor_id, NTILE(4) OVER (ORDER BY cph DESC) AS q FROM (SELECT vendor_id, SAFE_DIVIDE(SUM(cost_usd_complete), SUM(hours_productive)) AS cph FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '12' WEEK) GROUP BY vendor_id)) WHERE q = 1 LIMIT 1000"
+   }
+  ],
+  "A01": [
+   {
+    "columns": [
+     "utilization"
+    ],
+    "rows": [
+     {
+      "utilization": 0.7835174045222872
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SAFE_DIVIDE(SUM(hours_productive), SUM(hours_billed_complete)) AS utilization FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '12' WEEK) LIMIT 1000"
+   },
+   {
+    "columns": [
+     "utilization"
+    ],
+    "rows": [
+     {
+      "utilization": 9.190971787141034
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SAFE_DIVIDE(SUM(cost_usd), SUM(monthly_budget_usd)) AS utilization FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`), INTERVAL '11' MONTH) LIMIT 1000"
+   }
+  ],
+  "A02": [
+   {
+    "columns": [
+     "region",
+     "budget_utilization"
+    ],
+    "rows": [
+     {
+      "region": "EMEA",
+      "budget_utilization": 9.024028947936335
+     },
+     {
+      "region": "APAC",
+      "budget_utilization": 9.278275364579706
+     },
+     {
+      "region": "LATAM",
+      "budget_utilization": 11.256655926669485
+     },
+     {
+      "region": "NA",
+      "budget_utilization": 8.123540316831683
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT region, SAFE_DIVIDE(SUM(cost_usd), SUM(monthly_budget_usd)) AS budget_utilization FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`), INTERVAL '11' MONTH) GROUP BY region LIMIT 1000"
+   }
+  ],
+  "A03": [
+   {
+    "columns": [
+     "month_start",
+     "attrition_rate"
+    ],
+    "rows": [
+     {
+      "month_start": "2025-09-01",
+      "attrition_rate": 0.01796966161026838
+     },
+     {
+      "month_start": "2025-05-01",
+      "attrition_rate": 0.018504240555127217
+     },
+     {
+      "month_start": "2025-08-01",
+      "attrition_rate": 0.017200191113234592
+     },
+     {
+      "month_start": "2025-03-01",
+      "attrition_rate": 0.02112676056338028
+     },
+     {
+      "month_start": "2025-04-01",
+      "attrition_rate": 0.01638477801268499
+     },
+     {
+      "month_start": "2025-02-01",
+      "attrition_rate": 0.014701803051317614
+     },
+     {
+      "month_start": "2025-01-01",
+      "attrition_rate": 0.020553811019126463
+     },
+     {
+      "month_start": "2025-06-01",
+      "attrition_rate": 0.018323293172690762
+     },
+     {
+      "month_start": "2025-10-01",
+      "attrition_rate": 0.016894977168949773
+     },
+     {
+      "month_start": "2025-12-01",
+      "attrition_rate": 0.014093811935696983
+     },
+     {
+      "month_start": "2025-07-01",
+      "attrition_rate": 0.019809244314013204
+     },
+     {
+      "month_start": "2025-11-01",
+      "attrition_rate": 0.01831174631531934
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT month_start, SAFE_DIVIDE(SUM(terminations), SUM(headcount_start)) AS attrition_rate FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_attrition_monthly`), INTERVAL '11' MONTH) GROUP BY month_start LIMIT 1000"
+   },
+   {
+    "columns": [
+     "month_start",
+     "attrition_rate"
+    ],
+    "rows": [
+     {
+      "month_start": "2025-09-01",
+      "attrition_rate": 0.01796966161026838
+     },
+     {
+      "month_start": "2024-06-01",
+      "attrition_rate": 0.022050716648291068
+     },
+     {
+      "month_start": "2025-05-01",
+      "attrition_rate": 0.018504240555127217
+     },
+     {
+      "month_start": "2024-03-01",
+      "attrition_rate": 0.017439387494683115
+     },
+     {
+      "month_start": "2025-08-01",
+      "attrition_rate": 0.017200191113234592
+     },
+     {
+      "month_start": "2024-10-01",
+      "attrition_rate": 0.021222679759265124
+     },
+     {
+      "month_start": "2025-03-01",
+      "attrition_rate": 0.02112676056338028
+     },
+     {
+      "month_start": "2025-02-01",
+      "attrition_rate": 0.014701803051317614
+     },
+     {
+      "month_start": "2025-01-01",
+      "attrition_rate": 0.020553811019126463
+     },
+     {
+      "month_start": "2024-11-01",
+      "attrition_rate": 0.02078239608801956
+     },
+     {
+      "month_start": "2024-02-01",
+      "attrition_rate": 0.015171798304328426
+     },
+     {
+      "month_start": "2024-01-01",
+      "attrition_rate": 0.016714422158548233
+     },
+     {
+      "month_start": "2025-06-01",
+      "attrition_rate": 0.018323293172690762
+     },
+     {
+      "month_start": "2025-10-01",
+      "attrition_rate": 0.016894977168949773
+     },
+     {
+      "month_start": "2024-07-01",
+      "attrition_rate": 0.018072289156626505
+     },
+     {
+      "month_start": "2025-04-01",
+      "attrition_rate": 0.01638477801268499
+     },
+     {
+      "month_start": "2024-09-01",
+      "attrition_rate": 0.02158273381294964
+     },
+     {
+      "month_start": "2024-05-01",
+      "attrition_rate": 0.024436807941962582
+     },
+     {
+      "month_start": "2024-04-01",
+      "attrition_rate": 0.01978998384491115
+     },
+     {
+      "month_start": "2024-08-01",
+      "attrition_rate": 0.017863161442534546
+     },
+     {
+      "month_start": "2025-12-01",
+      "attrition_rate": 0.014093811935696983
+     },
+     {
+      "month_start": "2024-12-01",
+      "attrition_rate": 0.01924785312407462
+     },
+     {
+      "month_start": "2025-07-01",
+      "attrition_rate": 0.019809244314013204
+     },
+     {
+      "month_start": "2025-11-01",
+      "attrition_rate": 0.01831174631531934
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT month_start, SAFE_DIVIDE(SUM(terminations), SUM(headcount_start)) AS attrition_rate FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` GROUP BY month_start LIMIT 1000"
+   }
+  ],
+  "A04": [
+   {
+    "columns": [
+     "cost_per_hour"
+    ],
+    "rows": [
+     {
+      "cost_per_hour": 90.45522017985738
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SAFE_DIVIDE(SUM(cost_usd_complete), SUM(hours_productive)) AS cost_per_hour FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '12' WEEK) LIMIT 1000"
+   },
+   {
+    "columns": [
+     "cost_per_hour"
+    ],
+    "rows": [
+     {
+      "cost_per_hour": 70.8764013526615
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SAFE_DIVIDE(SUM(cost_usd), SUM(hours_billed)) AS cost_per_hour FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '12' WEEK) LIMIT 1000"
+   }
+  ],
+  "A05": [
+   {
+    "columns": [
+     "vendor_id"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V006"
+     },
+     {
+      "vendor_id": "V012"
+     },
+     {
+      "vendor_id": "V019"
+     },
+     {
+      "vendor_id": "V011"
+     },
+     {
+      "vendor_id": "V014"
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT vendor_id FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '12' WEEK) GROUP BY vendor_id ORDER BY SUM(cost_usd) DESC, vendor_id LIMIT 5"
+   },
+   {
+    "columns": [
+     "vendor_id"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V011"
+     },
+     {
+      "vendor_id": "V004"
+     },
+     {
+      "vendor_id": "V019"
+     },
+     {
+      "vendor_id": "V015"
+     },
+     {
+      "vendor_id": "V018"
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT vendor_id FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '12' WEEK) GROUP BY vendor_id ORDER BY SAFE_DIVIDE(SUM(cost_usd_complete), SUM(hours_productive)) DESC, vendor_id LIMIT 5"
+   }
+  ],
+  "A06": [
+   {
+    "columns": [
+     "terminations"
+    ],
+    "rows": [
+     {
+      "terminations": 860
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SUM(terminations) AS terminations FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_attrition_monthly`), INTERVAL '11' MONTH) LIMIT 1000"
+   },
+   {
+    "columns": [
+     "terminations"
+    ],
+    "rows": [
+     {
+      "terminations": 220
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SUM(terminations) AS terminations FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_attrition_monthly`), INTERVAL '2' MONTH) LIMIT 1000"
+   },
+   {
+    "columns": [
+     "terminations"
+    ],
+    "rows": [
+     {
+      "terminations": 64
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SUM(terminations) AS terminations FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_attrition_monthly`) LIMIT 1000"
+   }
+  ],
+  "A07": [
+   {
+    "columns": [
+     "cost_center_id",
+     "spend"
+    ],
+    "rows": [
+     {
+      "cost_center_id": "CC11",
+      "spend": 36390219.39999999
+     },
+     {
+      "cost_center_id": "CC07",
+      "spend": 33292902.459999993
+     },
+     {
+      "cost_center_id": "CC06",
+      "spend": 32837479.56999999
+     },
+     {
+      "cost_center_id": "CC04",
+      "spend": 38288351.18000002
+     },
+     {
+      "cost_center_id": "CC08",
+      "spend": 30677761.37999999
+     },
+     {
+      "cost_center_id": "CC05",
+      "spend": 32828510.580000006
+     },
+     {
+      "cost_center_id": "CC03",
+      "spend": 30835312.860000007
+     },
+     {
+      "cost_center_id": "CC01",
+      "spend": 37485815.85
+     },
+     {
+      "cost_center_id": "CC15",
+      "spend": 32708321.24000001
+     },
+     {
+      "cost_center_id": "CC02",
+      "spend": 34972789.410000004
+     },
+     {
+      "cost_center_id": "CC14",
+      "spend": 30700356.200000003
+     },
+     {
+      "cost_center_id": "CC10",
+      "spend": 35297676.059999995
+     },
+     {
+      "cost_center_id": "CC09",
+      "spend": 32040714.56000001
+     },
+     {
+      "cost_center_id": "CC12",
+      "spend": 37566879.129999995
+     },
+     {
+      "cost_center_id": "CC13",
+      "spend": 37126146.25000001
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT cost_center_id, SUM(cost_usd) AS spend FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`), INTERVAL '11' MONTH) GROUP BY cost_center_id LIMIT 1000"
+   },
+   {
+    "columns": [
+     "cost_center_id",
+     "spend"
+    ],
+    "rows": [
+     {
+      "cost_center_id": "CC11",
+      "spend": 3340166.38
+     },
+     {
+      "cost_center_id": "CC04",
+      "spend": 3462004.620000001
+     },
+     {
+      "cost_center_id": "CC08",
+      "spend": 2754239.040000002
+     },
+     {
+      "cost_center_id": "CC05",
+      "spend": 3112865.3800000013
+     },
+     {
+      "cost_center_id": "CC09",
+      "spend": 3036974.8700000015
+     },
+     {
+      "cost_center_id": "CC02",
+      "spend": 3167526.7099999962
+     },
+     {
+      "cost_center_id": "CC10",
+      "spend": 3125307.4300000067
+     },
+     {
+      "cost_center_id": "CC03",
+      "spend": 2732257.3900000025
+     },
+     {
+      "cost_center_id": "CC06",
+      "spend": 3061840.0799999973
+     },
+     {
+      "cost_center_id": "CC14",
+      "spend": 2834185.329999999
+     },
+     {
+      "cost_center_id": "CC13",
+      "spend": 3477454.9899999974
+     },
+     {
+      "cost_center_id": "CC15",
+      "spend": 2976399.6100000045
+     },
+     {
+      "cost_center_id": "CC07",
+      "spend": 3036635.0999999917
+     },
+     {
+      "cost_center_id": "CC12",
+      "spend": 3309902.7799999965
+     },
+     {
+      "cost_center_id": "CC01",
+      "spend": 3331711.9300000025
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT cost_center_id, SUM(cost_usd) AS spend FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`) GROUP BY cost_center_id LIMIT 1000"
+   },
+   {
+    "columns": [
+     "cost_center_id",
+     "spend"
+    ],
+    "rows": [
+     {
+      "cost_center_id": "CC11",
+      "spend": 9812023.869999994
+     },
+     {
+      "cost_center_id": "CC03",
+      "spend": 8091501.990000006
+     },
+     {
+      "cost_center_id": "CC05",
+      "spend": 9259509.21000001
+     },
+     {
+      "cost_center_id": "CC07",
+      "spend": 8964919.91999999
+     },
+     {
+      "cost_center_id": "CC13",
+      "spend": 10271524.490000004
+     },
+     {
+      "cost_center_id": "CC02",
+      "spend": 9340369.159999993
+     },
+     {
+      "cost_center_id": "CC06",
+      "spend": 8938171.649999995
+     },
+     {
+      "cost_center_id": "CC10",
+      "spend": 9170573.950000003
+     },
+     {
+      "cost_center_id": "CC04",
+      "spend": 10233201.08
+     },
+     {
+      "cost_center_id": "CC08",
+      "spend": 8092396.989999998
+     },
+     {
+      "cost_center_id": "CC09",
+      "spend": 8902142.37
+     },
+     {
+      "cost_center_id": "CC15",
+      "spend": 8769448.079999998
+     },
+     {
+      "cost_center_id": "CC14",
+      "spend": 8406227.78
+     },
+     {
+      "cost_center_id": "CC12",
+      "spend": 9674274.389999993
+     },
+     {
+      "cost_center_id": "CC01",
+      "spend": 9911199.050000008
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT cost_center_id, SUM(cost_usd) AS spend FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`), INTERVAL '2' MONTH) GROUP BY cost_center_id LIMIT 1000"
+   }
+  ],
+  "A08": [
+   {
+    "columns": [
+     "overbilled_usd"
+    ],
+    "rows": [
+     {
+      "overbilled_usd": 2500812.85
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SUM(overbilled_usd_13w) AS overbilled_usd FROM `sql-chat-516822.wf_curated.ml_drift_recovery` LIMIT 1000"
+   },
+   {
+    "columns": [
+     "rate_variance_pct"
+    ],
+    "rows": [
+     {
+      "rate_variance_pct": 0.019547649987206674
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SAFE_DIVIDE(SUM(hours_billed * rate_variance_pct), SUM(hours_billed)) AS rate_variance_pct FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '12' WEEK) LIMIT 1000"
+   }
+  ],
+  "A09": [
+   {
+    "columns": [
+     "worker_role"
+    ],
+    "rows": [
+     {
+      "worker_role": "Security Analyst"
+     },
+     {
+      "worker_role": "Project Manager"
+     },
+     {
+      "worker_role": "Software Engineer"
+     },
+     {
+      "worker_role": "Data Engineer"
+     },
+     {
+      "worker_role": "Designer"
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT worker_role FROM `sql-chat-516822.wf_curated.fct_timesheet` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.fct_timesheet`), INTERVAL '12' WEEK) GROUP BY worker_role ORDER BY SAFE_DIVIDE(SUM(IF(is_complete, cost_usd, 0)), SUM(IF(is_complete, hours_productive, 0))) DESC, worker_role LIMIT 5"
+   },
+   {
+    "columns": [
+     "worker_role"
+    ],
+    "rows": [
+     {
+      "worker_role": "Security Analyst"
+     },
+     {
+      "worker_role": "Project Manager"
+     },
+     {
+      "worker_role": "Software Engineer"
+     },
+     {
+      "worker_role": "Data Engineer"
+     },
+     {
+      "worker_role": "Designer"
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT worker_role FROM `sql-chat-516822.wf_curated.fct_timesheet` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.fct_timesheet`), INTERVAL '12' WEEK) GROUP BY worker_role ORDER BY SAFE_DIVIDE(SUM(cost_usd), SUM(hours_billed)) DESC, worker_role LIMIT 5"
+   }
+  ],
+  "A10": [
+   {
+    "columns": [
+     "headcount"
+    ],
+    "rows": [
+     {
+      "headcount": 4541
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SUM(headcount_start) AS headcount FROM `sql-chat-516822.wf_curated.mart_attrition_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_attrition_monthly`) LIMIT 1000"
+   },
+   {
+    "columns": [
+     "headcount"
+    ],
+    "rows": [
+     {
+      "headcount": 4492
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SUM(active_workers) AS headcount FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start = (SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`) LIMIT 1000"
+   }
+  ],
+  "A11": [
+   {
+    "columns": [
+     "budget_utilization"
+    ],
+    "rows": [
+     {
+      "budget_utilization": 10.052017335411405
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SAFE_DIVIDE(SUM(cost_usd), SUM(monthly_budget_usd)) AS budget_utilization FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`) LIMIT 1000"
+   },
+   {
+    "columns": [
+     "budget_utilization"
+    ],
+    "rows": [
+     {
+      "budget_utilization": 9.190971787141034
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT SAFE_DIVIDE(SUM(cost_usd), SUM(monthly_budget_usd)) AS budget_utilization FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`), INTERVAL '11' MONTH) LIMIT 1000"
+   }
+  ],
+  "A12": [
+   {
+    "columns": [
+     "vendor_id",
+     "productivity"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V001",
+      "productivity": 0.7360780401800214
+     },
+     {
+      "vendor_id": "V006",
+      "productivity": 0.780108731438412
+     },
+     {
+      "vendor_id": "V009",
+      "productivity": 0.7808377037898386
+     },
+     {
+      "vendor_id": "V014",
+      "productivity": 0.7432729949319494
+     },
+     {
+      "vendor_id": "V008",
+      "productivity": 0.8308587433702154
+     },
+     {
+      "vendor_id": "V011",
+      "productivity": 0.7625731214964128
+     },
+     {
+      "vendor_id": "V012",
+      "productivity": 0.783676954113307
+     },
+     {
+      "vendor_id": "V019",
+      "productivity": 0.8239857905141278
+     },
+     {
+      "vendor_id": "V020",
+      "productivity": 0.8343622831887926
+     },
+     {
+      "vendor_id": "V023",
+      "productivity": 0.7934465673891503
+     },
+     {
+      "vendor_id": "V002",
+      "productivity": 0.755365836576654
+     },
+     {
+      "vendor_id": "V004",
+      "productivity": 0.8062749743215931
+     },
+     {
+      "vendor_id": "V010",
+      "productivity": 0.8242707634303394
+     },
+     {
+      "vendor_id": "V015",
+      "productivity": 0.8204285658475604
+     },
+     {
+      "vendor_id": "V021",
+      "productivity": 0.7944268069931284
+     },
+     {
+      "vendor_id": "V022",
+      "productivity": 0.777029585158743
+     },
+     {
+      "vendor_id": "V024",
+      "productivity": 0.7119635079294172
+     },
+     {
+      "vendor_id": "V003",
+      "productivity": 0.8208375444038626
+     },
+     {
+      "vendor_id": "V005",
+      "productivity": 0.8291823337058652
+     },
+     {
+      "vendor_id": "V007",
+      "productivity": 0.9248344293853927
+     },
+     {
+      "vendor_id": "V013",
+      "productivity": 0.7813641884398964
+     },
+     {
+      "vendor_id": "V016",
+      "productivity": 0.774383480476388
+     },
+     {
+      "vendor_id": "V017",
+      "productivity": 0.8017042698998418
+     },
+     {
+      "vendor_id": "V018",
+      "productivity": 0.5806174447744058
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT vendor_id, SAFE_DIVIDE(SUM(hours_productive), SUM(hours_billed_complete)) AS productivity FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '12' WEEK) GROUP BY vendor_id LIMIT 1000"
+   },
+   {
+    "columns": [
+     "vendor_id",
+     "productivity"
+    ],
+    "rows": [
+     {
+      "vendor_id": "V006",
+      "productivity": 82.05933036638939
+     },
+     {
+      "vendor_id": "V011",
+      "productivity": 108.65302031171899
+     },
+     {
+      "vendor_id": "V013",
+      "productivity": 92.67690120529839
+     },
+     {
+      "vendor_id": "V019",
+      "productivity": 103.72553283063604
+     },
+     {
+      "vendor_id": "V020",
+      "productivity": 77.4577985637647
+     },
+     {
+      "vendor_id": "V021",
+      "productivity": 83.38185448663033
+     },
+     {
+      "vendor_id": "V024",
+      "productivity": 84.83425363881948
+     },
+     {
+      "vendor_id": "V001",
+      "productivity": 99.07312087409208
+     },
+     {
+      "vendor_id": "V004",
+      "productivity": 108.30973094023902
+     },
+     {
+      "vendor_id": "V010",
+      "productivity": 80.49566556325303
+     },
+     {
+      "vendor_id": "V014",
+      "productivity": 87.32769602725908
+     },
+     {
+      "vendor_id": "V023",
+      "productivity": 91.48833358779862
+     },
+     {
+      "vendor_id": "V003",
+      "productivity": 76.33012761122706
+     },
+     {
+      "vendor_id": "V005",
+      "productivity": 86.63858396894284
+     },
+     {
+      "vendor_id": "V008",
+      "productivity": 84.77172522716587
+     },
+     {
+      "vendor_id": "V009",
+      "productivity": 80.02523909150696
+     },
+     {
+      "vendor_id": "V012",
+      "productivity": 85.69477024497
+     },
+     {
+      "vendor_id": "V016",
+      "productivity": 98.92819859104601
+     },
+     {
+      "vendor_id": "V017",
+      "productivity": 92.32930127765508
+     },
+     {
+      "vendor_id": "V002",
+      "productivity": 96.4700560517714
+     },
+     {
+      "vendor_id": "V007",
+      "productivity": 99.81157945529317
+     },
+     {
+      "vendor_id": "V015",
+      "productivity": 102.57037202112392
+     },
+     {
+      "vendor_id": "V018",
+      "productivity": 101.85617808243397
+     },
+     {
+      "vendor_id": "V022",
+      "productivity": 100.16245070128424
+     }
+    ],
+    "bytes": 0,
+    "sql": "SELECT vendor_id, SAFE_DIVIDE(SUM(cost_usd_complete), SUM(hours_productive)) AS productivity FROM `sql-chat-516822.wf_curated.mart_vendor_weekly` WHERE week_start >= DATE_SUB((SELECT MAX(week_start) FROM `sql-chat-516822.wf_curated.mart_vendor_weekly`), INTERVAL '12' WEEK) GROUP BY vendor_id LIMIT 1000"
+   }
+  ]
+ }
+}

@@ -93,6 +93,20 @@ def test_alias_mismatch_falls_back_to_position():
     assert m.strict
 
 
+def test_value_alignment_handles_aliases_and_extra_name_columns():
+    got_cols = ["v", "vendor_name", "metric"]
+    rows = [{"v": "V002", "vendor_name": "Beta", "metric": 20.0}, {"v": "V001", "vendor_name": "Alpha", "metric": 10.0}]
+    m = cmp(got_cols, rows)
+    assert m.lenient and not m.strict and m.superset
+
+
+def test_value_alignment_still_rejects_wrong_values_and_crossed_rows():
+    rows = [{"v": "V001", "x": 99.0}, {"v": "V002", "x": 20.0}]
+    assert cmp(["v", "x"], rows).reason == "value_mismatch"
+    crossed = [{"v": "V001", "x": 20.0}, {"v": "V002", "x": 10.0}]       # same column values, wrong pairing
+    assert cmp(["v", "x"], crossed).reason == "value_mismatch"
+
+
 def test_superset_columns_are_lenient_only():
     rows = [{**r, "extra": 1} for r in G_ROWS]
     m = cmp([*G_COLS, "extra"], rows)
@@ -103,7 +117,7 @@ def test_value_row_and_column_mismatches_are_named():
     assert cmp(G_COLS, [{"vendor_id": "V001", "cph": 11.0}, G_ROWS[1]]).reason == "value_mismatch"
     assert cmp(G_COLS, G_ROWS[:1]).reason == "row_count_mismatch"
     assert cmp(G_COLS, []).reason == "empty_result"
-    assert cmp(["a"], [{"a": 1}]).reason == "column_set_mismatch"
+    assert cmp(["a"], [{"a": 1}, {"a": 2}]).reason == "column_set_mismatch"
 
 
 def test_dates_and_none_compare_by_value():
