@@ -183,6 +183,20 @@ def gen_dimensions(rng, fake, n_vendors, truth):
     return vendors, cc, rate_cards, vendor_roles
 
 
+def calibrate_budgets(cc, timesheets, seed):
+    """Set annual_budget_usd from realised spend. The first-pass budgets are drawn before any
+    spend exists and ran 6 to 20x below actual cost (budget_utilization of 500% to 2000%), so
+    each cost centre's budget is its last full calendar year of spend times 0.9 to 1.1.
+    Uses its own RNG so every other generated table is unchanged."""
+    ts = timesheets.drop_duplicates("timesheet_id")
+    year = ts.week_start.dt.year.max()
+    spend = ts[ts.week_start.dt.year == year].groupby("cost_center_id").cost_usd.sum()
+    factor = np.random.default_rng(seed + 1000).uniform(.9, 1.1, len(cc))
+    cc = cc.copy()
+    cc["annual_budget_usd"] = (cc.cost_center_id.map(spend).fillna(0).values * factor).round(-3)
+    return cc
+
+
 def gen_workers(rng, fake, vendors, cc, vendor_roles, n_workers):
     n = n_workers
     w = pd.DataFrame({"worker_id": [f"W{i+1:05d}" for i in range(n)]})
@@ -390,6 +404,7 @@ def main():
     workers = gen_workers(rng, fake, vendors, cc, vendor_roles, a.workers)
     eng = gen_engagements(rng, workers, cc)
     timesheets = gen_timesheets(rng, eng, rate_cards, vendors, not a.no_mess, truth)
+    cc = calibrate_budgets(cc, timesheets, a.seed)
     tasks, logs, task_arch = gen_tasks_and_logs(rng, workers, a.task_logs)
     truth["task_archetypes"] = task_arch
     truth["automation_candidate_archetype"] = "repetitive"
