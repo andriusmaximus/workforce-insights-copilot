@@ -258,3 +258,20 @@ def test_output_alias_may_reuse_a_hidden_column_name():
     r = run(f"SELECT vendor_id, SUM(hours_billed) AS cost_usd FROM {TS} GROUP BY vendor_id "
             f"HAVING cost_usd > 1", **VM)
     assert r.ok, r.violations
+
+
+CC = "`test-proj.t_curated.mart_cost_center_monthly`"
+
+
+@pytest.mark.parametrize("col", ["cost_usd", f"{CC}.cost_usd", "m.cost_usd"])
+def test_metric_check_ignores_how_the_column_is_qualified(col):
+    """A fully qualified `project.dataset.table`.col used to leave a quoted column that never matched the
+    metric formula (false E_METRIC on A07 in the full4 eval run)."""
+    r = run(f"SELECT SUM({col}) AS cost_center_spend_usd FROM {CC} AS m", role="exec",
+            claimed_metrics=["cost_center_spend_usd"])
+    assert E_METRIC not in codes(r), r.violations
+
+
+def test_metric_check_still_rejects_the_wrong_column():
+    r = run(f"SELECT SUM({CC}.hours_billed) AS x FROM {CC}", role="exec", claimed_metrics=["cost_center_spend_usd"])
+    assert E_METRIC in codes(r)

@@ -276,9 +276,14 @@ def _hidden_column(tree, entity_tables, model: SemanticModel, role: str) -> str 
 
 def _norm(node: exp.Expression) -> str:
     n = node.copy()
-    for c in n.find_all(exp.Column):
-        for k in ("table", "db", "catalog"):
-            c.set(k, None)
+    # Rebuild every column as a bare, unquoted name. Clearing only table/db/catalog leaves a quoted column
+    # that BigQuery renders as ``.`col`, so SUM(`p.d.t`.cost_usd) never matched the metric's SUM(cost_usd).
+    for c in list(n.find_all(exp.Column)):
+        bare = exp.column(c.name)
+        if c is n:
+            n = bare
+        else:
+            c.replace(bare)
     return n.sql(dialect=DIALECT).lower().replace(" ", "")
 
 
