@@ -183,7 +183,7 @@ metrics:
     column: terminations
     unit: workers
     description: Workers ending in the period.
-    synonyms: [leavers, exits]
+    synonyms: [leavers, exits, people left, workers left, departures, separations]
     default_time_window: {periods: 12, unit: MONTH}
 
   # ---- Component 5 (ML for savings). Model outputs on latest-snapshot tables: no time window. -------------
