@@ -6,8 +6,7 @@ import json
 import os
 import sys
 
-from nl2sql import AgentConfig, NL2SQLAgent, from_env
-from nl2sql.executor import BigQueryExecutor
+from nl2sql import AgentConfig, from_env
 from nl2sql.hooks import JsonlAudit, NullAudit
 from nl2sql.llm import OllamaLLM
 from pipeline.config import load_config
@@ -46,9 +45,9 @@ def main(argv: list[str] | None = None) -> int:
     if not cfg.per_role_identities:
         print("warning: NL2SQL_PER_ROLE_IDENTITIES is off; every role runs as one identity, so BigQuery "
               "cannot enforce role separation", file=sys.stderr)
-    agent = NL2SQLAgent(model, cfg, llm, BigQueryExecutor(cfg, model=model),
-                        embedder=None if a.no_embeddings else llm.embedder(),
-                        audit=audit, agent_cfg=AgentConfig(mode=a.mode, narrate=a.narrate))
+    from nl2sql.factory import build_agent
+    agent = build_agent(cfg, model, agent_cfg=AgentConfig(mode=a.mode, narrate=a.narrate), audit=audit,
+                        embeddings=not a.no_embeddings, llm=llm)
     ans = agent.answer(a.question, a.role, vendor_scope=a.scope)
     if a.json:
         from dataclasses import asdict

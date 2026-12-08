@@ -20,7 +20,7 @@ from nl2sql.hooks import AuditSink, NullAudit
 from nl2sql.llm import LLM, RESPONSE_SCHEMA
 from nl2sql.models import (E_ACCESS, E_AUDIT, E_BYTES, E_EMPTY_SQL, E_INFRA, E_JSON, E_METRIC, E_SCOPE,
                            Answer, Attempt, Violation)
-from nl2sql.prompt import PROMPT_VARIANT, context_block, system_prompt, user_prompt
+from nl2sql.prompt import PROMPT_VARIANT, PROMPT_VARIANTS, context_block, system_prompt, user_prompt
 from nl2sql.retrieval import Embedder, Retriever, time_window_template
 from semantic.model import SemanticModel, expand_tokens
 
@@ -31,7 +31,8 @@ MODES = ("retrieval", "full_context", "bypass")
 class AgentConfig:
     mode: str = "retrieval"          # retrieval | full_context (retrieval off) | bypass (no semantic layer)
     narrate: bool = False            # optional second LLM call; off in evaluation
-    prompt_variant: str = PROMPT_VARIANT
+    prompt_variant: str = PROMPT_VARIANT   # v1 = production prompt; v2 = same without verified EXAMPLE blocks
+    metric_rules: bool = True        # False = ablation: no metric-formula verification / E_METRIC repair signal
 
 
 @dataclass
@@ -103,6 +104,8 @@ class NL2SQLAgent:
         self.ac = agent_cfg or AgentConfig()
         if self.ac.mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}")
+        if self.ac.prompt_variant not in PROMPT_VARIANTS:
+            raise ValueError(f"prompt_variant must be one of {PROMPT_VARIANTS}")
         self.holdout = holdout
         self._retrievers: dict[str, Retriever] = {}
 
@@ -147,7 +150,8 @@ class NL2SQLAgent:
         retriever = self._retriever(role)
         ret = None if bypass else (retriever.full_context() if self.ac.mode == "full_context"
                                    else retriever.retrieve(question))
-        context = context_block(self.model, role, ret, self.cfg, variant)
+        context = context_block(self.model, role, ret, self.cfg, variant,
+                                examples=self.ac.prompt_variant != "v2")
         system = system_prompt(self.cfg, variant)
         prev_sql: str | None = None
         problems: list[Violation | str] | None = None
@@ -175,7 +179,7 @@ class NL2SQLAgent:
             att.sql = parsed.sql
 
             g = check(parsed.sql, role, self.model, self.cfg, claimed_metrics=parsed.metrics_used,
-                      vendor_scope=vendor_scope, metric_rules=not bypass)
+                      vendor_scope=vendor_scope, metric_rules=not bypass and self.ac.metric_rules)
             if not g.ok:
                 att.codes = [v.code for v in g.violations]
                 att.messages = [v.message for v in g.violations]

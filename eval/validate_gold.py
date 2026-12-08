@@ -68,6 +68,8 @@ def validate(cases: list[gold.Case], model, cfg: NL2SQLConfig) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="eval.validate_gold", description=__doc__)
     ap.add_argument("--hash", action="store_true", help="print the gold file hash and exit")
+    ap.add_argument("--bq", action="store_true",
+                    help="execute gold through the per-role executors and write eval/gold_results.json (needs GCP_PROJECT)")
     a = ap.parse_args(argv)
     if a.hash:
         print(gold.gold_hash())
@@ -81,7 +83,29 @@ def main(argv: list[str] | None = None) -> int:
           f"hash={gold.gold_hash()}")
     for e in errs:
         print("FAIL", e)
-    return 1 if errs else 0
+    if errs or not a.bq:
+        return 1 if errs else 0
+    return build_snapshot(cases)
+
+
+def build_snapshot(cases: list[gold.Case]) -> int:
+    from eval import snapshot
+    from nl2sql import from_env
+    from nl2sql.executor import BigQueryExecutor
+    from pipeline import bq
+    from pipeline.config import load_config
+    cfg, model = from_env(load_config()), load_model()
+    client = bq.client(cfg.cfg)
+    fp = snapshot.fingerprint(model, cfg, lambda q: next(iter(client.query(q).result()))[0])
+    doc, problems = snapshot.build(cases, model, cfg, BigQueryExecutor(cfg, model=model), gold.gold_hash(), fp)
+    for p in problems:
+        print("PROBLEM", p)
+    if any("returned no rows" not in p for p in problems):
+        print("snapshot NOT written: fix the gold set first")
+        return 1
+    snapshot.save(doc)
+    print(f"wrote {snapshot.SNAPSHOT_PATH} ({sum(len(v) for v in doc['cases'].values())} gold results)")
+    return 0
 
 
 if __name__ == "__main__":

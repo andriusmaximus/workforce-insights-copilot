@@ -18,7 +18,7 @@ Not a git repo. All data is synthetic: never add real workforce data.
 | `security/` | Component 4: injection/exfiltration corpus (`cases.yaml`) and runner (L1 scripted model, L2 guardrails bypassed on real identities, L3 live model). Results in `wf_ops.security_test_results` and `docs/security_results.md` |
 | `nl2sql/` | Component 3: retrieval → LLM (local Ollama) → sqlglot guardrails → dry run → execute, capped repair loop. See `nl2sql/README.md` |
 | `ml/` | Component 5: task clustering, rate-card drift, forecast, dollar estimate (`assumptions.yaml`), `run.py` (BigQuery writer), `validate.py` (local, vs planted ground truth). See `docs/ml_savings.md` |
-| `eval/` | Component 6 (in progress): gold set (`gold.yaml`, hash-frozen), scoring (`metrics.py`), A/B stats (`stats.py`), `python -m eval.validate_gold`. Harness/runner and report come in later PRs |
+| `eval/` | Component 6: gold set (`gold.yaml`, hash-frozen), scoring (`metrics.py`), A/B stats (`stats.py`), arms (`variants.py`), error taxonomy, runner `python -m eval.run`, report `docs/eval_report.md`. Gold snapshot: `python -m eval.validate_gold --bq` |
 | `tests/` | pytest, mostly offline |
 
 BigQuery datasets (prefix `wf_`): `wf_raw`, `wf_staging`, `wf_curated`, `wf_ops`.
@@ -38,6 +38,9 @@ python -m nl2sql "question" --role analyst            # roles: exec | analyst | 
 bash nl2sql/setup_principals.sh all                   # per-role + per-vendor service accounts (once)
 export WF_ADMIN_PRINCIPALS=user:you@x.com; python -m semantic.enforce --apply   # then --check; pipeline runs it too
 python -m security.run --layers l1,l2                 # attack suite; l3 needs Ollama; DML/DDL attacks are dry runs
+
+python -m eval.validate_gold [--bq]                    # gold set vs guardrails; --bq writes eval/gold_results.json
+python -m eval.run --local                              # offline harness check (oracle LLM); live: --variants retrieval,bypass
 
 python -m ml.run [--dry-run | --local data/raw]       # refresh wf_curated.ml_* tables (then semantic.enforce --apply once)
 python -m ml.validate --data-dir data/raw             # models vs planted ground truth (local only)
