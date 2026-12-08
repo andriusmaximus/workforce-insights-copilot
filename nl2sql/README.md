@@ -81,8 +81,8 @@ surface every reading; the default is stated in `assumptions`. Gold-set question
 
 ## Evaluation (component 6)
 `python -m eval.run` scores the agent on a frozen 55-case gold set across arms (retrieval, bypass, full_context,
-no_metric_rules, prompt_v2); results and findings are in `docs/eval_report.md`. Headline on `qwen3.6:35b`: retrieval
-43% strict execution accuracy vs 26% without the semantic layer (p=0.039, not significant after Holm correction at n=47), window
+no_metric_rules, prompt_v2, retrieval_hybrid); results and findings are in `docs/eval_report.md`. Headline on `qwen3.6:35b`: retrieval
+43% strict execution accuracy vs 26% without the semantic layer (p=0.039, not significant after Holm correction at n=47; lexical-only retrieval, and the hybrid arm scores the same strict), window
 functions are the weak tier, refusals held (8/8, no leaks). Retrieval recall for non-metric columns is a known gap.
 
 ## Tests

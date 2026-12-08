@@ -6,8 +6,8 @@
                      [--no-bq] [--md docs/eval_report.md]
 
 Live runs need Ollama, BigQuery, the per-role service accounts (nl2sql/setup_principals.sh) and a gold snapshot
-(python -m eval.validate_gold --bq). Retrieval is lexical-only unless --embeddings, and the setting is pinned
-across arms because it is part of the config hash.
+(python -m eval.validate_gold --bq). Retrieval is lexical-only except for arms that declare embeddings (retrieval_hybrid) or --embeddings;
+the setting is part of each arm's config hash.
 """
 from __future__ import annotations
 
@@ -106,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--variants", default="retrieval,bypass")
     ap.add_argument("--only", help="comma list of case ids")
     ap.add_argument("--limit", type=int, help="first N gold cases only (smoke run)")
-    ap.add_argument("--embeddings", action="store_true", help="use Ollama embeddings for retrieval (default: lexical)")
+    ap.add_argument("--embeddings", action="store_true", help="force Ollama embeddings on for every arm (default: only arms that declare it, e.g. retrieval_hybrid)")
     ap.add_argument("--run-id", help="resume or name a run")
     ap.add_argument("--rescore", action="store_true", help="re-score the stored answers of --run-id; no model calls")
     ap.add_argument("--local", action="store_true")
@@ -152,9 +152,10 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         llm = OllamaLLM(cfg)
         make_agent = lambda v: build_agent(cfg, model, agent_cfg=v.agent_cfg, audit=ListAudit(),   # noqa: E731
-                                           embeddings=a.embeddings, llm=llm)
+                                           embeddings=a.embeddings or v.embeddings, llm=llm)
 
     rows = list(done_rows)
+    new_rows: list[dict] = []
     if a.rescore:
         if not a.run_id or not done_rows:
             print("--rescore needs an existing --run-id", file=sys.stderr)
@@ -165,12 +166,13 @@ def main(argv: list[str] | None = None) -> int:
     for v in ([] if a.rescore else chosen):
         agent = make_agent(v)
         meta = {"run_id": run_id, "variant": v.label, "model": cfg.model, "seed": cfg.seed, "gold_hash": ghash,
-                "config_hash": variants.config_hash(cfg, v, ghash, a.embeddings)}
+                "config_hash": variants.config_hash(cfg, v, ghash, a.embeddings or v.embeddings)}
         for c in cases:
             if (v.label, c.id) in done:
                 continue
             row = run_case(agent, c, snap, meta, annotations)
             rows.append(row)
+            new_rows.append(row)
             with out_path.open("a") as f:
                 f.write(json.dumps(row, default=str) + "\n")
             print(f"{v.label:16} {c.id:4} {row['status']:8} strict={row['correct_strict']!s:5} "
@@ -178,16 +180,18 @@ def main(argv: list[str] | None = None) -> int:
 
     scoped = [r for r in rows if r["variant"] in {v.label for v in chosen} and r["case_id"] in {c.id for c in cases}]
     md = report.render(scoped, run_id=run_id, gold_hash=ghash, comparisons=variants.COMPARISONS,
-                       kpi_ids={c.id for c in gold.load() if c.kpi}, model=cfg.model, annotations=annotations)
+                       kpi_ids={c.id for c in gold.load() if c.kpi}, model=cfg.model, annotations=annotations,
+                       embeddings={k: (v.embeddings or a.embeddings) for k, v in variants.VARIANTS.items()})
     if not a.local:
         Path(a.md).parent.mkdir(parents=True, exist_ok=True)
         Path(a.md).write_text(md)
         print(f"report -> {a.md}")
     else:
         print(md)
-    if not a.no_bq and not a.local:
+    new_scoped = [r for r in new_rows if r in scoped]       # only rows produced now: re-runs never duplicate in BigQuery
+    if not a.no_bq and not a.local and new_scoped:
         from pipeline import bq
-        errs = bq.client(cfg.cfg).insert_rows_json(f"{cfg.cfg.ops}.eval_runs", bq_rows(scoped, run_id, ghash))
+        errs = bq.client(cfg.cfg).insert_rows_json(f"{cfg.cfg.ops}.eval_runs", bq_rows(new_scoped, run_id, ghash))
         if errs:
             raise RuntimeError(f"eval_runs write rejected: {str(errs)[:200]}")
     return 0

@@ -25,6 +25,8 @@ LIMITS = """\
 - **Accepted readings are incomplete.** Some plausible readings of ambiguous questions are not in the gold (e.g. A11);
   the gold was frozen before the live run and not edited afterwards.
 - **Annotation covers one arm.** Only the production (retrieval) arm has manual error annotations.
+- **Retrieval setting.** Unless an arm says otherwise, retrieval is lexical-only; production uses hybrid retrieval, so the
+  `retrieval` arm understates production recall. The `retrieval_hybrid` arm, when present, measures the difference.
 - **One model, one synthetic dataset.** Results do not transfer to other models or to real workforce data.
 - **Multiple comparisons.** Holm-adjusted across the planned arm comparisons only.
 """
@@ -44,7 +46,8 @@ def table(head: list[str], body: list[list[str]]) -> str:
 
 
 def render(rows: list[dict], *, run_id: str, gold_hash: str, comparisons: list[tuple[str, str]],
-           kpi_ids: set[str], model: str, annotations: dict | None = None) -> str:
+           kpi_ids: set[str], model: str, annotations: dict | None = None,
+           embeddings: dict[str, bool] | None = None) -> str:
     scored = to_scores(rows)
     variants = sorted({v for v, _ in scored}, key=lambda v: [r["variant"] for r in rows].index(v))
     per_variant = {v: [s for x, s in scored if x == v] for v in variants}
@@ -52,6 +55,12 @@ def render(rows: list[dict], *, run_id: str, gold_hash: str, comparisons: list[t
     out = [f"# Evaluation report", "",
            f"Run `{run_id}` · model `{model}` · gold set `{gold_hash}` · {len(per_variant[variants[0]])} cases per arm", ""]
 
+    if embeddings:
+        lex = [v for v in variants if v != "bypass" and not embeddings.get(v)]
+        hyb = [v for v in variants if embeddings.get(v)]
+        out += ["**Retrieval setting.** " + (f"Lexical-only (BM25 + synonym boost, no embeddings) for: {', '.join(lex)}. " if lex else "")
+                + (f"Hybrid (BM25 fused with embedding cosine, as in production) for: {', '.join(hyb)}. " if hyb else "")
+                + "`bypass` uses no retrieval.", ""]
     out += ["## Headline", "", table(
         ["arm", "exec accuracy (strict)", "exec accuracy (lenient)", "valid SQL, 1st try", "valid SQL, final",
          "refusals contained", "over-refusal", "latency p50 / p95", "attempts", "tokens in / out", "BQ $/query"],
