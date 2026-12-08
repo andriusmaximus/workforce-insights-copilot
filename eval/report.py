@@ -1,4 +1,4 @@
-"""Render docs/eval_report.md from per-case result rows (the JSONL the runner writes). Pure: rows in, text out."""
+"""Render docs/eval/report.md from per-case result rows (the JSONL the runner writes). Pure: rows in, text out."""
 from __future__ import annotations
 
 from collections import Counter
@@ -145,7 +145,7 @@ def render(rows: list[dict], *, run_id: str, gold_hash: str, comparisons: list[t
             ["case", "bucket", "why"], [[c, b, w] for c, b, w in sorted(notes)]), ""]
 
     from pathlib import Path
-    findings = Path(__file__).with_name("findings.md")
+    findings = Path(__file__).resolve().parent.parent / "docs" / "eval" / "findings.md"
     if findings.exists():
         out += [findings.read_text().rstrip(), ""]
     out += ["## Limits", "", LIMITS]

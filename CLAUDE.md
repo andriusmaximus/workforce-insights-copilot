@@ -18,7 +18,7 @@ Not a git repo. All data is synthetic: never add real workforce data.
 | `security/` | Component 4: injection/exfiltration corpus (`cases.yaml`) and runner (L1 scripted model, L2 guardrails bypassed on real identities, L3 live model). Results in `wf_ops.security_test_results` and `docs/security_results.md` |
 | `nl2sql/` | Component 3: retrieval → LLM (local Ollama) → sqlglot guardrails → dry run → execute, capped repair loop. See `nl2sql/README.md` |
 | `ml/` | Component 5: task clustering, rate-card drift, forecast, dollar estimate (`assumptions.yaml`), `run.py` (BigQuery writer), `validate.py` (local, vs planted ground truth). See `docs/ml_savings.md` |
-| `eval/` | Component 6: gold set (`gold.yaml`, hash-frozen), scoring (`metrics.py`), A/B stats (`stats.py`), arms (`variants.py`), error taxonomy, runner `python -m eval.run`, report `docs/eval_report.md`. Gold snapshot: `python -m eval.validate_gold --bq` |
+| `eval/` | Component 6: gold set (`gold.yaml`, hash-frozen), scoring (`metrics.py`), A/B stats (`stats.py`), arms (`variants.py`), error taxonomy, runner `python -m eval.run`, report `docs/eval/report.md` (findings `docs/eval/findings.md`, older runs `docs/eval/history/`). Gold snapshot: `python -m eval.validate_gold --bq` |
 | `tests/` | pytest, mostly offline |
 
 BigQuery datasets (prefix `wf_`): `wf_raw`, `wf_staging`, `wf_curated`, `wf_ops`.

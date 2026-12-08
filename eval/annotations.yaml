@@ -1,10 +1,7 @@
-# Manual error annotations for the production arm (retrieval) of run full3 (gold d88f5f06...). Key: "<variant>/<case id>".
+# Manual error annotations for the production arm (retrieval) of run full4 (gold d88f5f06..., budgets recalibrated). Key: "<variant>/<case id>".
 # Rule-based buckets (eval/taxonomy.py) only know status and result shape; these split wrong window / grain / formula.
 # Only the retrieval arm is annotated; other arms keep their rule-based buckets (flagged needs_review in the JSONL).
-# Re-annotate after any new run: stale annotations would be applied silently.
-retrieval/S01:
-  bucket: retrieval_miss
-  why: "Refused: the model reported no weekly active-worker table in context, although mart_vendor_weekly.active_workers exists. Observed in a standalone CLI run too; lexical retrieval did not surface the column."
+# Hybrid failures are not annotated (rule-based buckets, many flagged needs_review). Re-annotate after any new run: stale annotations would be applied silently.
 retrieval/S02:
   bucket: wrong_time_window
   why: "INTERVAL 3 WEEK plus `week_start < MAX(week_start)` drops the latest week; gold covers the latest week and the 3 before it."
@@ -14,6 +11,9 @@ retrieval/J06:
 retrieval/J07:
   bucket: wrong_grain
   why: "Picked the right 3 vendors, but joined their weekly rows and returned the mart's rolling 13-week column per week (39 rows) instead of one aggregated figure per vendor."
+retrieval/J08:
+  bucket: wrong_grain
+  why: "Joined the cost-centre month row to every timesheet row and then SUMmed the mart cost over the join: monthly spend came out about 4.6 billion (fan-out) against 3.1 million in gold. Utilization was right only because the fan-out cancels in the ratio."
 retrieval/J09:
   bucket: undeclared_join
   why: "Joined mart_vendor_weekly to ml_vendor_drift directly; not a declared join, rejected (E_JOIN) on all three attempts."
@@ -22,13 +22,10 @@ retrieval/W01:
   why: "Returned cost per productive hour sorted ascending with no rank column; the RANK() the question asks for is absent."
 retrieval/W02:
   bucket: wrong_time_window
-  why: "Used LAG correctly but filtered `week_start >= MAX - 1 WEEK`, returning the latest two weeks for every vendor (48 rows) instead of only the latest."
+  why: "Used LAG correctly but over the last 13 weeks (200 rows), not just the latest week the question asks for."
 retrieval/W04:
   bucket: wrong_time_window
   why: "Filtered the last 6 months instead of the latest month, so older months compete for the top 3."
-retrieval/W07:
-  bucket: missing_window_function
-  why: "Used MAX(week_start) with a SUM per vendor instead of picking the week with the highest billed hours (ROW_NUMBER / ARG_MAX)."
 retrieval/W08:
   bucket: missing_window_function
   why: "Returned total terminations per month (and 4 months, newest first); no LAG, so no month-over-month change."

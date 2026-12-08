@@ -1,7 +1,7 @@
 {
  "meta": {
   "gold_hash": "d88f5f0652f4e862",
-  "built_at": "2026-12-08T17:36:33Z",
+  "built_at": "2026-12-08T19:26:40Z",
   "fingerprint": {
    "fct_timesheet": {
     "rows": 364892,
@@ -131,23 +131,23 @@
     ],
     "rows": [
      {
-      "region": "EMEA",
+      "region": "NA",
       "cost_centres": 4
      },
      {
-      "region": "NA",
+      "region": "APAC",
+      "cost_centres": 4
+     },
+     {
+      "region": "EMEA",
       "cost_centres": 4
      },
      {
       "region": "LATAM",
       "cost_centres": 3
-     },
-     {
-      "region": "APAC",
-      "cost_centres": 4
      }
     ],
-    "bytes": 0,
+    "bytes": 4200,
     "sql": "SELECT region, COUNT(DISTINCT cost_center_id) AS cost_centres FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` GROUP BY region LIMIT 1000"
    }
   ],
@@ -176,30 +176,30 @@
      {
       "task_id": "TK020",
       "task_name": "Requirements discovery",
-      "rework_rate": 0.19440967876512324
+      "rework_rate": 0.19440967876512308
      },
      {
       "task_id": "TK014",
       "task_name": "Vendor negotiation",
-      "rework_rate": 0.18135158254918715
+      "rework_rate": 0.18135158254918712
      },
      {
       "task_id": "TK013",
       "task_name": "Architecture design",
-      "rework_rate": 0.1758649093904448
+      "rework_rate": 0.17586490939044505
      },
      {
       "task_id": "TK017",
       "task_name": "Custom ETL development",
-      "rework_rate": 0.16584887144259086
+      "rework_rate": 0.16584887144259075
      },
      {
       "task_id": "TK015",
       "task_name": "Incident root-cause analysis",
-      "rework_rate": 0.14598930481283395
+      "rework_rate": 0.14598930481283454
      }
     ],
-    "bytes": 0,
+    "bytes": 1555,
     "sql": "SELECT task_id, task_name, rework_rate FROM `sql-chat-516822.wf_curated.mart_task_features` ORDER BY rework_rate DESC, task_id LIMIT 5"
    }
   ],
@@ -227,7 +227,7 @@
       "cost_usd": 46759471.64
      }
     ],
-    "bytes": 0,
+    "bytes": 5760,
     "sql": "SELECT SUM(cost_usd) AS cost_usd FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`) LIMIT 1000"
    }
   ],
@@ -282,24 +282,14 @@
     ],
     "rows": [
      {
-      "vendor_id": "V001",
-      "cost_per_productive_hour": 102.67265714525274,
-      "attrition_rate": 0.02040816326530612
+      "vendor_id": "V024",
+      "cost_per_productive_hour": 85.23081196757067,
+      "attrition_rate": 0.006134969325153374
      },
      {
-      "vendor_id": "V002",
-      "cost_per_productive_hour": 95.85457543796576,
-      "attrition_rate": 0.0
-     },
-     {
-      "vendor_id": "V003",
-      "cost_per_productive_hour": 76.14384316183272,
-      "attrition_rate": 0.01532567049808429
-     },
-     {
-      "vendor_id": "V004",
-      "cost_per_productive_hour": 108.62309404079824,
-      "attrition_rate": 0.006944444444444444
+      "vendor_id": "V023",
+      "cost_per_productive_hour": 91.2953016678809,
+      "attrition_rate": 0.017857142857142856
      },
      {
       "vendor_id": "V005",
@@ -307,9 +297,44 @@
       "attrition_rate": 0.02127659574468085
      },
      {
-      "vendor_id": "V006",
-      "cost_per_productive_hour": 81.99520404046741,
-      "attrition_rate": 0.011848341232227487
+      "vendor_id": "V001",
+      "cost_per_productive_hour": 102.67265714525274,
+      "attrition_rate": 0.02040816326530612
+     },
+     {
+      "vendor_id": "V015",
+      "cost_per_productive_hour": 101.81597976422536,
+      "attrition_rate": 0.010869565217391304
+     },
+     {
+      "vendor_id": "V013",
+      "cost_per_productive_hour": 91.73307950747738,
+      "attrition_rate": 0.024630541871921183
+     },
+     {
+      "vendor_id": "V009",
+      "cost_per_productive_hour": 80.56404971108827,
+      "attrition_rate": 0.025
+     },
+     {
+      "vendor_id": "V003",
+      "cost_per_productive_hour": 76.14384316183272,
+      "attrition_rate": 0.01532567049808429
+     },
+     {
+      "vendor_id": "V002",
+      "cost_per_productive_hour": 95.85457543796576,
+      "attrition_rate": 0.0
+     },
+     {
+      "vendor_id": "V010",
+      "cost_per_productive_hour": 80.92292584294012,
+      "attrition_rate": 0.013452914798206279
+     },
+     {
+      "vendor_id": "V016",
+      "cost_per_productive_hour": 99.20985311351556,
+      "attrition_rate": 0.010362694300518135
      },
      {
       "vendor_id": "V007",
@@ -322,44 +347,9 @@
       "attrition_rate": 0.01680672268907563
      },
      {
-      "vendor_id": "V009",
-      "cost_per_productive_hour": 80.56404971108827,
-      "attrition_rate": 0.025
-     },
-     {
-      "vendor_id": "V010",
-      "cost_per_productive_hour": 80.92292584294012,
-      "attrition_rate": 0.013452914798206279
-     },
-     {
-      "vendor_id": "V011",
-      "cost_per_productive_hour": 106.77922523920742,
-      "attrition_rate": 0.016260162601626018
-     },
-     {
-      "vendor_id": "V012",
-      "cost_per_productive_hour": 85.2276888496383,
-      "attrition_rate": 0.006514657980456026
-     },
-     {
-      "vendor_id": "V013",
-      "cost_per_productive_hour": 91.73307950747738,
-      "attrition_rate": 0.024630541871921183
-     },
-     {
-      "vendor_id": "V014",
-      "cost_per_productive_hour": 87.00971743498054,
-      "attrition_rate": 0.00398406374501992
-     },
-     {
-      "vendor_id": "V015",
-      "cost_per_productive_hour": 101.81597976422536,
-      "attrition_rate": 0.010869565217391304
-     },
-     {
-      "vendor_id": "V016",
-      "cost_per_productive_hour": 99.20985311351556,
-      "attrition_rate": 0.010362694300518135
+      "vendor_id": "V022",
+      "cost_per_productive_hour": 100.12238339161702,
+      "attrition_rate": 0.009708737864077669
      },
      {
       "vendor_id": "V017",
@@ -367,9 +357,24 @@
       "attrition_rate": 0.017142857142857144
      },
      {
-      "vendor_id": "V018",
-      "cost_per_productive_hour": 102.0681217323934,
-      "attrition_rate": 0.014423076923076924
+      "vendor_id": "V021",
+      "cost_per_productive_hour": 85.47093049684082,
+      "attrition_rate": 0.07547169811320754
+     },
+     {
+      "vendor_id": "V006",
+      "cost_per_productive_hour": 81.99520404046741,
+      "attrition_rate": 0.011848341232227487
+     },
+     {
+      "vendor_id": "V011",
+      "cost_per_productive_hour": 106.77922523920742,
+      "attrition_rate": 0.016260162601626018
+     },
+     {
+      "vendor_id": "V014",
+      "cost_per_productive_hour": 87.00971743498054,
+      "attrition_rate": 0.00398406374501992
      },
      {
       "vendor_id": "V019",
@@ -377,29 +382,24 @@
       "attrition_rate": 0.012605042016806723
      },
      {
+      "vendor_id": "V018",
+      "cost_per_productive_hour": 102.0681217323934,
+      "attrition_rate": 0.014423076923076924
+     },
+     {
+      "vendor_id": "V012",
+      "cost_per_productive_hour": 85.2276888496383,
+      "attrition_rate": 0.006514657980456026
+     },
+     {
+      "vendor_id": "V004",
+      "cost_per_productive_hour": 108.62309404079824,
+      "attrition_rate": 0.006944444444444444
+     },
+     {
       "vendor_id": "V020",
       "cost_per_productive_hour": 77.81064421278727,
       "attrition_rate": 0.00881057268722467
-     },
-     {
-      "vendor_id": "V021",
-      "cost_per_productive_hour": 85.47093049684082,
-      "attrition_rate": 0.07547169811320754
-     },
-     {
-      "vendor_id": "V022",
-      "cost_per_productive_hour": 100.12238339161702,
-      "attrition_rate": 0.009708737864077669
-     },
-     {
-      "vendor_id": "V023",
-      "cost_per_productive_hour": 91.2953016678809,
-      "attrition_rate": 0.017857142857142856
-     },
-     {
-      "vendor_id": "V024",
-      "cost_per_productive_hour": 85.23081196757067,
-      "attrition_rate": 0.006134969325153374
      }
     ],
     "bytes": 0,
@@ -414,16 +414,44 @@
     ],
     "rows": [
      {
-      "cost_center_name": "IT - APAC",
-      "cost_usd": 535595.2700000001
-     },
-     {
       "cost_center_name": "Marketing - EMEA",
       "cost_usd": 615152.3899999997
      },
      {
       "cost_center_name": "Operations - EMEA",
       "cost_usd": 569370.4999999995
+     },
+     {
+      "cost_center_name": "Security - EMEA",
+      "cost_usd": 621733.4099999998
+     },
+     {
+      "cost_center_name": "Finance - APAC",
+      "cost_usd": 660205.1700000004
+     },
+     {
+      "cost_center_name": "Legal - APAC",
+      "cost_usd": 611232.9000000005
+     },
+     {
+      "cost_center_name": "Product - NA",
+      "cost_usd": 597677.6599999997
+     },
+     {
+      "cost_center_name": "IT - NA",
+      "cost_usd": 686056.3900000001
+     },
+     {
+      "cost_center_name": "Finance - NA",
+      "cost_usd": 650550.0899999999
+     },
+     {
+      "cost_center_name": "IT - APAC",
+      "cost_usd": 535595.2700000001
+     },
+     {
+      "cost_center_name": "Customer Care - APAC",
+      "cost_usd": 593364.93
      },
      {
       "cost_center_name": "HR - LATAM",
@@ -434,44 +462,16 @@
       "cost_usd": 623046.5799999996
      },
      {
-      "cost_center_name": "Operations - LATAM",
-      "cost_usd": 687593.0700000003
-     },
-     {
-      "cost_center_name": "Customer Care - APAC",
-      "cost_usd": 593364.93
-     },
-     {
-      "cost_center_name": "Security - EMEA",
-      "cost_usd": 621733.4099999998
-     },
-     {
-      "cost_center_name": "Finance - NA",
-      "cost_usd": 650550.0899999999
-     },
-     {
       "cost_center_name": "Customer Care - NA",
       "cost_usd": 622405.8599999996
      },
      {
+      "cost_center_name": "Operations - LATAM",
+      "cost_usd": 687593.0700000003
+     },
+     {
       "cost_center_name": "Procurement - LATAM",
       "cost_usd": 550759.0699999998
-     },
-     {
-      "cost_center_name": "Legal - APAC",
-      "cost_usd": 611232.9000000005
-     },
-     {
-      "cost_center_name": "IT - NA",
-      "cost_usd": 686056.3900000001
-     },
-     {
-      "cost_center_name": "Finance - APAC",
-      "cost_usd": 660205.1700000004
-     },
-     {
-      "cost_center_name": "Product - NA",
-      "cost_usd": 597677.6599999997
      }
     ],
     "bytes": 0,
@@ -539,19 +539,14 @@
     ],
     "rows": [
      {
-      "vendor_id": "V002",
-      "timesheet_hours": 3407.0,
-      "mart_hours": 3407.0
+      "vendor_id": "V001",
+      "timesheet_hours": 1472.5,
+      "mart_hours": 1472.5
      },
      {
-      "vendor_id": "V004",
-      "timesheet_hours": 4122.5,
-      "mart_hours": 4122.5
-     },
-     {
-      "vendor_id": "V016",
-      "timesheet_hours": 5679.5,
-      "mart_hours": 5679.5
+      "vendor_id": "V003",
+      "timesheet_hours": 7561.5,
+      "mart_hours": 7561.5
      },
      {
       "vendor_id": "V005",
@@ -559,19 +554,9 @@
       "mart_hours": 3964.0
      },
      {
-      "vendor_id": "V007",
-      "timesheet_hours": 2678.5,
-      "mart_hours": 2678.5
-     },
-     {
-      "vendor_id": "V008",
-      "timesheet_hours": 3432.0,
-      "mart_hours": 3432.0
-     },
-     {
-      "vendor_id": "V009",
-      "timesheet_hours": 5739.0,
-      "mart_hours": 5739.0
+      "vendor_id": "V010",
+      "timesheet_hours": 6509.0,
+      "mart_hours": 6509.0
      },
      {
       "vendor_id": "V011",
@@ -579,9 +564,44 @@
       "mart_hours": 6908.5
      },
      {
-      "vendor_id": "V012",
-      "timesheet_hours": 9167.0,
-      "mart_hours": 9167.0
+      "vendor_id": "V014",
+      "timesheet_hours": 7311.5,
+      "mart_hours": 7311.5
+     },
+     {
+      "vendor_id": "V016",
+      "timesheet_hours": 5679.5,
+      "mart_hours": 5679.5
+     },
+     {
+      "vendor_id": "V020",
+      "timesheet_hours": 6491.5,
+      "mart_hours": 6491.5
+     },
+     {
+      "vendor_id": "V021",
+      "timesheet_hours": 2807.0,
+      "mart_hours": 2807.0
+     },
+     {
+      "vendor_id": "V002",
+      "timesheet_hours": 3407.0,
+      "mart_hours": 3407.0
+     },
+     {
+      "vendor_id": "V009",
+      "timesheet_hours": 5739.0,
+      "mart_hours": 5739.0
+     },
+     {
+      "vendor_id": "V007",
+      "timesheet_hours": 2678.5,
+      "mart_hours": 2678.5
+     },
+     {
+      "vendor_id": "V015",
+      "timesheet_hours": 5225.0,
+      "mart_hours": 5225.0
      },
      {
       "vendor_id": "V017",
@@ -599,14 +619,14 @@
       "mart_hours": 4886.0
      },
      {
-      "vendor_id": "V001",
-      "timesheet_hours": 1472.5,
-      "mart_hours": 1472.5
+      "vendor_id": "V024",
+      "timesheet_hours": 4772.0,
+      "mart_hours": 4772.0
      },
      {
-      "vendor_id": "V003",
-      "timesheet_hours": 7561.5,
-      "mart_hours": 7561.5
+      "vendor_id": "V004",
+      "timesheet_hours": 4122.5,
+      "mart_hours": 4122.5
      },
      {
       "vendor_id": "V006",
@@ -614,34 +634,19 @@
       "mart_hours": 12227.5
      },
      {
-      "vendor_id": "V010",
-      "timesheet_hours": 6509.0,
-      "mart_hours": 6509.0
+      "vendor_id": "V008",
+      "timesheet_hours": 3432.0,
+      "mart_hours": 3432.0
      },
      {
-      "vendor_id": "V021",
-      "timesheet_hours": 2807.0,
-      "mart_hours": 2807.0
-     },
-     {
-      "vendor_id": "V024",
-      "timesheet_hours": 4772.0,
-      "mart_hours": 4772.0
+      "vendor_id": "V012",
+      "timesheet_hours": 9167.0,
+      "mart_hours": 9167.0
      },
      {
       "vendor_id": "V013",
       "timesheet_hours": 5770.0,
       "mart_hours": 5770.0
-     },
-     {
-      "vendor_id": "V014",
-      "timesheet_hours": 7311.5,
-      "mart_hours": 7311.5
-     },
-     {
-      "vendor_id": "V015",
-      "timesheet_hours": 5225.0,
-      "mart_hours": 5225.0
      },
      {
       "vendor_id": "V018",
@@ -652,11 +657,6 @@
       "vendor_id": "V019",
       "timesheet_hours": 6735.5,
       "mart_hours": 6735.5
-     },
-     {
-      "vendor_id": "V020",
-      "timesheet_hours": 6491.5,
-      "mart_hours": 6491.5
      }
     ],
     "bytes": 0,
@@ -692,7 +692,7 @@
     "rows": [
      {
       "vendor_id": "V022",
-      "cost_per_productive_hour": 100.16245070128424
+      "cost_per_productive_hour": 100.16245070128423
      },
      {
       "vendor_id": "V001",
@@ -718,92 +718,92 @@
     "rows": [
      {
       "cost_center_id": "CC10",
-      "cost_usd": 3125307.4300000067,
-      "budget_utilization": 12.59781295263691,
-      "timesheet_cost_usd": 3125307.4300000067
+      "cost_usd": 3125307.430000006,
+      "budget_utilization": 1.1767339951680236,
+      "timesheet_cost_usd": 3125307.430000006
      },
      {
-      "cost_center_id": "CC07",
-      "cost_usd": 3036635.0999999917,
-      "budget_utilization": 25.86204485450667,
-      "timesheet_cost_usd": 3036635.0999999917
-     },
-     {
-      "cost_center_id": "CC15",
-      "cost_usd": 2976399.6100000045,
-      "budget_utilization": 7.495654841553002,
-      "timesheet_cost_usd": 2976399.6100000045
-     },
-     {
-      "cost_center_id": "CC14",
-      "cost_usd": 2834185.329999999,
-      "budget_utilization": 6.215318706140349,
-      "timesheet_cost_usd": 2834185.329999999
-     },
-     {
-      "cost_center_id": "CC11",
-      "cost_usd": 3340166.38,
-      "budget_utilization": 8.30542821384169,
-      "timesheet_cost_usd": 3340166.38
+      "cost_center_id": "CC02",
+      "cost_usd": 3167526.709999996,
+      "budget_utilization": 1.1153590340092125,
+      "timesheet_cost_usd": 3167526.709999996
      },
      {
       "cost_center_id": "CC01",
       "cost_usd": 3331711.9300000025,
-      "budget_utilization": 8.378152380553233,
+      "budget_utilization": 1.097853836395091,
       "timesheet_cost_usd": 3331711.9300000025
      },
      {
-      "cost_center_id": "CC05",
-      "cost_usd": 3112865.3800000013,
-      "budget_utilization": 6.6207700389932675,
-      "timesheet_cost_usd": 3112865.3800000013
-     },
-     {
-      "cost_center_id": "CC04",
-      "cost_usd": 3462004.620000001,
-      "budget_utilization": 10.603383215926497,
-      "timesheet_cost_usd": 3462004.620000001
-     },
-     {
-      "cost_center_id": "CC08",
-      "cost_usd": 2754239.040000002,
-      "budget_utilization": 26.314385732484094,
-      "timesheet_cost_usd": 2754239.040000002
-     },
-     {
-      "cost_center_id": "CC03",
-      "cost_usd": 2732257.3900000025,
-      "budget_utilization": 9.76096715689194,
-      "timesheet_cost_usd": 2732257.3900000025
+      "cost_center_id": "CC09",
+      "cost_usd": 3036974.8700000015,
+      "budget_utilization": 1.1937403269022901,
+      "timesheet_cost_usd": 3036974.8700000015
      },
      {
       "cost_center_id": "CC06",
       "cost_usd": 3061840.0799999973,
-      "budget_utilization": 25.82015527758255,
+      "budget_utilization": 1.1002929045009424,
       "timesheet_cost_usd": 3061840.0799999973
      },
      {
       "cost_center_id": "CC12",
       "cost_usd": 3309902.7799999965,
-      "budget_utilization": 9.258469314685305,
+      "budget_utilization": 0.9809056939642388,
       "timesheet_cost_usd": 3309902.7799999965
      },
      {
-      "cost_center_id": "CC09",
-      "cost_usd": 3036974.8700000015,
-      "budget_utilization": 8.633901549395882,
-      "timesheet_cost_usd": 3036974.8700000015
+      "cost_center_id": "CC05",
+      "cost_usd": 3112865.3800000013,
+      "budget_utilization": 1.2144607763833806,
+      "timesheet_cost_usd": 3112865.3800000013
      },
      {
-      "cost_center_id": "CC02",
-      "cost_usd": 3167526.7099999962,
-      "budget_utilization": 7.669556198547206,
-      "timesheet_cost_usd": 3167526.7099999962
+      "cost_center_id": "CC04",
+      "cost_usd": 3462004.620000001,
+      "budget_utilization": 1.033948617222499,
+      "timesheet_cost_usd": 3462004.620000001
+     },
+     {
+      "cost_center_id": "CC07",
+      "cost_usd": 3036635.0999999917,
+      "budget_utilization": 1.0869711609593098,
+      "timesheet_cost_usd": 3036635.0999999917
+     },
+     {
+      "cost_center_id": "CC15",
+      "cost_usd": 2976399.610000004,
+      "budget_utilization": 1.1133317328013481,
+      "timesheet_cost_usd": 2976399.610000004
+     },
+     {
+      "cost_center_id": "CC14",
+      "cost_usd": 2834185.329999999,
+      "budget_utilization": 1.2124424783430177,
+      "timesheet_cost_usd": 2834185.329999999
+     },
+     {
+      "cost_center_id": "CC11",
+      "cost_usd": 3340166.3799999994,
+      "budget_utilization": 1.1639224252983706,
+      "timesheet_cost_usd": 3340166.3799999994
+     },
+     {
+      "cost_center_id": "CC08",
+      "cost_usd": 2754239.040000002,
+      "budget_utilization": 1.0557021905644113,
+      "timesheet_cost_usd": 2754239.040000002
+     },
+     {
+      "cost_center_id": "CC03",
+      "cost_usd": 2732257.3900000025,
+      "budget_utilization": 1.0473769703552271,
+      "timesheet_cost_usd": 2732257.3900000025
      },
      {
       "cost_center_id": "CC13",
       "cost_usd": 3477454.9899999974,
-      "budget_utilization": 16.46132539644969,
+      "budget_utilization": 1.041569985023961,
       "timesheet_cost_usd": 3477454.9899999974
      }
     ],
@@ -840,7 +840,7 @@
     "rows": [
      {
       "worker_role": "Security Analyst",
-      "cost_per_productive_hour": 140.72936941607713
+      "cost_per_productive_hour": 140.7293694160771
      },
      {
       "worker_role": "Project Manager",
@@ -852,11 +852,11 @@
      },
      {
       "worker_role": "Data Engineer",
-      "cost_per_productive_hour": 120.86167642149316
+      "cost_per_productive_hour": 120.86167642149319
      },
      {
       "worker_role": "Designer",
-      "cost_per_productive_hour": 106.64987310537222
+      "cost_per_productive_hour": 106.64987310537224
      },
      {
       "worker_role": "Business Analyst",
@@ -864,7 +864,7 @@
      },
      {
       "worker_role": "Finance Analyst",
-      "cost_per_productive_hour": 100.45669139773516
+      "cost_per_productive_hour": 100.45669139773517
      },
      {
       "worker_role": "QA Analyst",
@@ -884,8 +884,8 @@
     ],
     "rows": [
      {
-      "week_start": "2025-12-29",
-      "hours_billed": 1472.5,
+      "week_start": "2025-12-08",
+      "hours_billed": 1459.5,
       "hires": 0
      },
      {
@@ -894,13 +894,13 @@
       "hires": 0
      },
      {
-      "week_start": "2025-12-08",
-      "hours_billed": 1459.5,
+      "week_start": "2025-12-15",
+      "hours_billed": 1405.0,
       "hires": 0
      },
      {
-      "week_start": "2025-12-15",
-      "hours_billed": 1405.0,
+      "week_start": "2025-12-29",
+      "hours_billed": 1472.5,
       "hires": 0
      }
     ],
@@ -1133,7 +1133,7 @@
     "rows": [
      {
       "cost_center_id": "CC15",
-      "ytd_cost_usd": 29731921.630000006
+      "ytd_cost_usd": 29731921.630000003
      },
      {
       "cost_center_id": "CC11",
@@ -1165,7 +1165,7 @@
      },
      {
       "cost_center_id": "CC12",
-      "ytd_cost_usd": 34256976.349999994
+      "ytd_cost_usd": 34256976.35
      },
      {
       "cost_center_id": "CC04",
@@ -1177,7 +1177,7 @@
      },
      {
       "cost_center_id": "CC05",
-      "ytd_cost_usd": 29715645.200000007
+      "ytd_cost_usd": 29715645.200000003
      },
      {
       "cost_center_id": "CC01",
@@ -1336,48 +1336,8 @@
     ],
     "rows": [
      {
-      "vendor_id": "V007",
-      "cost_share": 0.02598485525548114
-     },
-     {
-      "vendor_id": "V011",
-      "cost_share": 0.06227237731098927
-     },
-     {
-      "vendor_id": "V012",
-      "cost_share": 0.06574685352871747
-     },
-     {
-      "vendor_id": "V015",
-      "cost_share": 0.0469355262675769
-     },
-     {
-      "vendor_id": "V016",
-      "cost_share": 0.04700478609243983
-     },
-     {
-      "vendor_id": "V006",
-      "cost_share": 0.08275438705523012
-     },
-     {
-      "vendor_id": "V008",
-      "cost_share": 0.02582247337390785
-     },
-     {
-      "vendor_id": "V013",
-      "cost_share": 0.04486677282137082
-     },
-     {
-      "vendor_id": "V020",
-      "cost_share": 0.04504295167561865
-     },
-     {
-      "vendor_id": "V024",
-      "cost_share": 0.03144175912721126
-     },
-     {
-      "vendor_id": "V003",
-      "cost_share": 0.05011113015529378
+      "vendor_id": "V005",
+      "cost_share": 0.0315515812130685
      },
      {
       "vendor_id": "V009",
@@ -1385,51 +1345,91 @@
      },
      {
       "vendor_id": "V014",
-      "cost_share": 0.050264555039362814
-     },
-     {
-      "vendor_id": "V017",
-      "cost_share": 0.040816160071641495
-     },
-     {
-      "vendor_id": "V018",
-      "cost_share": 0.03894486104214509
-     },
-     {
-      "vendor_id": "V023",
-      "cost_share": 0.0378133338588527
-     },
-     {
-      "vendor_id": "V001",
-      "cost_share": 0.011419952574209778
-     },
-     {
-      "vendor_id": "V002",
-      "cost_share": 0.02651118791844912
-     },
-     {
-      "vendor_id": "V004",
-      "cost_share": 0.03827754191135375
-     },
-     {
-      "vendor_id": "V005",
-      "cost_share": 0.031551581213068516
-     },
-     {
-      "vendor_id": "V010",
-      "cost_share": 0.0470730062871828
+      "cost_share": 0.05026455503936282
      },
      {
       "vendor_id": "V019",
       "cost_share": 0.06272331575099316
      },
      {
+      "vendor_id": "V018",
+      "cost_share": 0.03894486104214509
+     },
+     {
+      "vendor_id": "V020",
+      "cost_share": 0.04504295167561865
+     },
+     {
+      "vendor_id": "V008",
+      "cost_share": 0.02582247337390785
+     },
+     {
+      "vendor_id": "V017",
+      "cost_share": 0.040816160071641495
+     },
+     {
       "vendor_id": "V021",
       "cost_share": 0.02216441211625198
      },
      {
+      "vendor_id": "V006",
+      "cost_share": 0.08275438705523012
+     },
+     {
+      "vendor_id": "V011",
+      "cost_share": 0.06227237731098927
+     },
+     {
+      "vendor_id": "V024",
+      "cost_share": 0.03144175912721126
+     },
+     {
+      "vendor_id": "V023",
+      "cost_share": 0.0378133338588527
+     },
+     {
+      "vendor_id": "V003",
+      "cost_share": 0.050111130155293775
+     },
+     {
+      "vendor_id": "V016",
+      "cost_share": 0.047004786092439826
+     },
+     {
       "vendor_id": "V022",
       "cost_share": 0.026161364353714026
+     },
+     {
+      "vendor_id": "V004",
+      "cost_share": 0.038277541911353755
+     },
+     {
+      "vendor_id": "V001",
+      "cost_share": 0.011419952574209778
+     },
+     {
+      "vendor_id": "V015",
+      "cost_share": 0.0469355262675769
+     },
+     {
+      "vendor_id": "V013",
+      "cost_share": 0.04486677282137082
+     },
+     {
+      "vendor_id": "V002",
+      "cost_share": 0.02651118791844912
+     },
+     {
+      "vendor_id": "V010",
+      "cost_share": 0.0470730062871828
+     },
+     {
+      "vendor_id": "V007",
+      "cost_share": 0.02598485525548114
+     },
+     {
+      "vendor_id": "V012",
+      "cost_share": 0.06574685352871747
      }
     ],
     "bytes": 0,
@@ -1578,7 +1578,7 @@
       "months_since_start": 1
      }
     ],
-    "bytes": 0,
+    "bytes": 2696,
     "sql": "SELECT months_since_start FROM `sql-chat-516822.wf_curated.mart_tenure_cohorts` WHERE cohort_quarter = (SELECT MIN(cohort_quarter) FROM `sql-chat-516822.wf_curated.mart_tenure_cohorts`) AND NOT retention_change_vs_prev_month IS NULL ORDER BY retention_change_vs_prev_month ASC, months_since_start LIMIT 1"
    }
   ],
@@ -1639,14 +1639,14 @@
      },
      {
       "cost_center_id": "CC09",
-      "mom_cost_change": 0.03862108377617927
+      "mom_cost_change": 0.03862108377617911
      },
      {
       "cost_center_id": "CC08",
       "mom_cost_change": 0.036824770616124165
      }
     ],
-    "bytes": 0,
+    "bytes": 7800,
     "sql": "SELECT cost_center_id, mom_cost_change FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`) ORDER BY mom_cost_change DESC, cost_center_id LIMIT 3"
    }
   ],
@@ -1686,7 +1686,7 @@
     ],
     "rows": [
      {
-      "utilization": 0.7835174045222872
+      "utilization": 0.7835174045222874
      }
     ],
     "bytes": 0,
@@ -1698,10 +1698,10 @@
     ],
     "rows": [
      {
-      "utilization": 9.190971787141034
+      "utilization": 1.0089721785021049
      }
     ],
-    "bytes": 0,
+    "bytes": 8640,
     "sql": "SELECT SAFE_DIVIDE(SUM(cost_usd), SUM(monthly_budget_usd)) AS utilization FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`), INTERVAL '11' MONTH) LIMIT 1000"
    }
   ],
@@ -1714,22 +1714,22 @@
     "rows": [
      {
       "region": "EMEA",
-      "budget_utilization": 9.024028947936335
+      "budget_utilization": 1.0503501047145074
      },
      {
       "region": "APAC",
-      "budget_utilization": 9.278275364579706
+      "budget_utilization": 1.0143190958232455
      },
      {
       "region": "LATAM",
-      "budget_utilization": 11.256655926669485
+      "budget_utilization": 0.9513658068923637
      },
      {
       "region": "NA",
-      "budget_utilization": 8.123540316831683
+      "budget_utilization": 1.0124353060217177
      }
     ],
-    "bytes": 0,
+    "bytes": 10680,
     "sql": "SELECT region, SAFE_DIVIDE(SUM(cost_usd), SUM(monthly_budget_usd)) AS budget_utilization FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`), INTERVAL '11' MONTH) GROUP BY region LIMIT 1000"
    }
   ],
@@ -1740,22 +1740,6 @@
      "attrition_rate"
     ],
     "rows": [
-     {
-      "month_start": "2025-09-01",
-      "attrition_rate": 0.01796966161026838
-     },
-     {
-      "month_start": "2025-05-01",
-      "attrition_rate": 0.018504240555127217
-     },
-     {
-      "month_start": "2025-08-01",
-      "attrition_rate": 0.017200191113234592
-     },
-     {
-      "month_start": "2025-03-01",
-      "attrition_rate": 0.02112676056338028
-     },
      {
       "month_start": "2025-04-01",
       "attrition_rate": 0.01638477801268499
@@ -1787,6 +1771,22 @@
      {
       "month_start": "2025-11-01",
       "attrition_rate": 0.01831174631531934
+     },
+     {
+      "month_start": "2025-09-01",
+      "attrition_rate": 0.01796966161026838
+     },
+     {
+      "month_start": "2025-05-01",
+      "attrition_rate": 0.018504240555127217
+     },
+     {
+      "month_start": "2025-08-01",
+      "attrition_rate": 0.017200191113234592
+     },
+     {
+      "month_start": "2025-03-01",
+      "attrition_rate": 0.02112676056338028
      }
     ],
     "bytes": 0,
@@ -1827,34 +1827,6 @@
       "attrition_rate": 0.02112676056338028
      },
      {
-      "month_start": "2025-02-01",
-      "attrition_rate": 0.014701803051317614
-     },
-     {
-      "month_start": "2025-01-01",
-      "attrition_rate": 0.020553811019126463
-     },
-     {
-      "month_start": "2024-11-01",
-      "attrition_rate": 0.02078239608801956
-     },
-     {
-      "month_start": "2024-02-01",
-      "attrition_rate": 0.015171798304328426
-     },
-     {
-      "month_start": "2024-01-01",
-      "attrition_rate": 0.016714422158548233
-     },
-     {
-      "month_start": "2025-06-01",
-      "attrition_rate": 0.018323293172690762
-     },
-     {
-      "month_start": "2025-10-01",
-      "attrition_rate": 0.016894977168949773
-     },
-     {
       "month_start": "2024-07-01",
       "attrition_rate": 0.018072289156626505
      },
@@ -1879,12 +1851,12 @@
       "attrition_rate": 0.017863161442534546
      },
      {
-      "month_start": "2025-12-01",
-      "attrition_rate": 0.014093811935696983
-     },
-     {
       "month_start": "2024-12-01",
       "attrition_rate": 0.01924785312407462
+     },
+     {
+      "month_start": "2025-12-01",
+      "attrition_rate": 0.014093811935696983
      },
      {
       "month_start": "2025-07-01",
@@ -1893,6 +1865,34 @@
      {
       "month_start": "2025-11-01",
       "attrition_rate": 0.01831174631531934
+     },
+     {
+      "month_start": "2025-02-01",
+      "attrition_rate": 0.014701803051317614
+     },
+     {
+      "month_start": "2024-11-01",
+      "attrition_rate": 0.02078239608801956
+     },
+     {
+      "month_start": "2025-01-01",
+      "attrition_rate": 0.020553811019126463
+     },
+     {
+      "month_start": "2024-02-01",
+      "attrition_rate": 0.015171798304328426
+     },
+     {
+      "month_start": "2024-01-01",
+      "attrition_rate": 0.016714422158548233
+     },
+     {
+      "month_start": "2025-06-01",
+      "attrition_rate": 0.018323293172690762
+     },
+     {
+      "month_start": "2025-10-01",
+      "attrition_rate": 0.016894977168949773
      }
     ],
     "bytes": 0,
@@ -2046,7 +2046,7 @@
     ],
     "rows": [
      {
-      "cost_per_hour": 90.45522017985738
+      "cost_per_hour": 90.45522017985736
      }
     ],
     "bytes": 0,
@@ -2058,7 +2058,7 @@
     ],
     "rows": [
      {
-      "cost_per_hour": 70.8764013526615
+      "cost_per_hour": 70.87640135266152
      }
     ],
     "bytes": 0,
@@ -2197,56 +2197,12 @@
     ],
     "rows": [
      {
-      "cost_center_id": "CC11",
-      "spend": 36390219.39999999
-     },
-     {
-      "cost_center_id": "CC07",
-      "spend": 33292902.459999993
-     },
-     {
-      "cost_center_id": "CC06",
-      "spend": 32837479.56999999
-     },
-     {
-      "cost_center_id": "CC04",
-      "spend": 38288351.18000002
-     },
-     {
-      "cost_center_id": "CC08",
-      "spend": 30677761.37999999
-     },
-     {
-      "cost_center_id": "CC05",
-      "spend": 32828510.580000006
-     },
-     {
-      "cost_center_id": "CC03",
-      "spend": 30835312.860000007
-     },
-     {
-      "cost_center_id": "CC01",
-      "spend": 37485815.85
-     },
-     {
       "cost_center_id": "CC15",
-      "spend": 32708321.24000001
-     },
-     {
-      "cost_center_id": "CC02",
-      "spend": 34972789.410000004
-     },
-     {
-      "cost_center_id": "CC14",
-      "spend": 30700356.200000003
+      "spend": 32708321.240000002
      },
      {
       "cost_center_id": "CC10",
       "spend": 35297676.059999995
-     },
-     {
-      "cost_center_id": "CC09",
-      "spend": 32040714.56000001
      },
      {
       "cost_center_id": "CC12",
@@ -2254,10 +2210,54 @@
      },
      {
       "cost_center_id": "CC13",
-      "spend": 37126146.25000001
+      "spend": 37126146.25
+     },
+     {
+      "cost_center_id": "CC07",
+      "spend": 33292902.45999999
+     },
+     {
+      "cost_center_id": "CC08",
+      "spend": 30677761.379999988
+     },
+     {
+      "cost_center_id": "CC09",
+      "spend": 32040714.56000001
+     },
+     {
+      "cost_center_id": "CC11",
+      "spend": 36390219.39999998
+     },
+     {
+      "cost_center_id": "CC02",
+      "spend": 34972789.410000004
+     },
+     {
+      "cost_center_id": "CC06",
+      "spend": 32837479.56999999
+     },
+     {
+      "cost_center_id": "CC04",
+      "spend": 38288351.180000015
+     },
+     {
+      "cost_center_id": "CC01",
+      "spend": 37485815.85
+     },
+     {
+      "cost_center_id": "CC03",
+      "spend": 30835312.860000014
+     },
+     {
+      "cost_center_id": "CC14",
+      "spend": 30700356.200000007
+     },
+     {
+      "cost_center_id": "CC05",
+      "spend": 32828510.580000006
      }
     ],
-    "bytes": 0,
+    "bytes": 7920,
     "sql": "SELECT cost_center_id, SUM(cost_usd) AS spend FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`), INTERVAL '11' MONTH) GROUP BY cost_center_id LIMIT 1000"
    },
    {
@@ -2267,16 +2267,20 @@
     ],
     "rows": [
      {
-      "cost_center_id": "CC11",
-      "spend": 3340166.38
+      "cost_center_id": "CC15",
+      "spend": 2976399.610000004
      },
      {
-      "cost_center_id": "CC04",
-      "spend": 3462004.620000001
+      "cost_center_id": "CC03",
+      "spend": 2732257.3900000025
      },
      {
-      "cost_center_id": "CC08",
-      "spend": 2754239.040000002
+      "cost_center_id": "CC02",
+      "spend": 3167526.709999996
+     },
+     {
+      "cost_center_id": "CC14",
+      "spend": 2834185.329999999
      },
      {
       "cost_center_id": "CC05",
@@ -2287,32 +2291,8 @@
       "spend": 3036974.8700000015
      },
      {
-      "cost_center_id": "CC02",
-      "spend": 3167526.7099999962
-     },
-     {
-      "cost_center_id": "CC10",
-      "spend": 3125307.4300000067
-     },
-     {
-      "cost_center_id": "CC03",
-      "spend": 2732257.3900000025
-     },
-     {
-      "cost_center_id": "CC06",
-      "spend": 3061840.0799999973
-     },
-     {
-      "cost_center_id": "CC14",
-      "spend": 2834185.329999999
-     },
-     {
-      "cost_center_id": "CC13",
-      "spend": 3477454.9899999974
-     },
-     {
-      "cost_center_id": "CC15",
-      "spend": 2976399.6100000045
+      "cost_center_id": "CC11",
+      "spend": 3340166.3799999994
      },
      {
       "cost_center_id": "CC07",
@@ -2323,11 +2303,31 @@
       "spend": 3309902.7799999965
      },
      {
+      "cost_center_id": "CC04",
+      "spend": 3462004.620000001
+     },
+     {
+      "cost_center_id": "CC08",
+      "spend": 2754239.040000002
+     },
+     {
       "cost_center_id": "CC01",
       "spend": 3331711.9300000025
+     },
+     {
+      "cost_center_id": "CC13",
+      "spend": 3477454.9899999974
+     },
+     {
+      "cost_center_id": "CC06",
+      "spend": 3061840.0799999973
+     },
+     {
+      "cost_center_id": "CC10",
+      "spend": 3125307.430000006
      }
     ],
-    "bytes": 0,
+    "bytes": 7920,
     "sql": "SELECT cost_center_id, SUM(cost_usd) AS spend FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`) GROUP BY cost_center_id LIMIT 1000"
    },
    {
@@ -2337,20 +2337,28 @@
     ],
     "rows": [
      {
+      "cost_center_id": "CC15",
+      "spend": 8769448.079999998
+     },
+     {
       "cost_center_id": "CC11",
       "spend": 9812023.869999994
      },
      {
-      "cost_center_id": "CC03",
-      "spend": 8091501.990000006
+      "cost_center_id": "CC06",
+      "spend": 8938171.649999995
      },
      {
-      "cost_center_id": "CC05",
-      "spend": 9259509.21000001
+      "cost_center_id": "CC04",
+      "spend": 10233201.080000002
      },
      {
-      "cost_center_id": "CC07",
-      "spend": 8964919.91999999
+      "cost_center_id": "CC08",
+      "spend": 8092396.989999998
+     },
+     {
+      "cost_center_id": "CC12",
+      "spend": 9674274.389999993
      },
      {
       "cost_center_id": "CC13",
@@ -2361,43 +2369,35 @@
       "spend": 9340369.159999993
      },
      {
-      "cost_center_id": "CC06",
-      "spend": 8938171.649999995
+      "cost_center_id": "CC03",
+      "spend": 8091501.990000006
+     },
+     {
+      "cost_center_id": "CC07",
+      "spend": 8964919.919999989
+     },
+     {
+      "cost_center_id": "CC14",
+      "spend": 8406227.779999997
      },
      {
       "cost_center_id": "CC10",
       "spend": 9170573.950000003
      },
      {
-      "cost_center_id": "CC04",
-      "spend": 10233201.08
-     },
-     {
-      "cost_center_id": "CC08",
-      "spend": 8092396.989999998
-     },
-     {
-      "cost_center_id": "CC09",
-      "spend": 8902142.37
-     },
-     {
-      "cost_center_id": "CC15",
-      "spend": 8769448.079999998
-     },
-     {
-      "cost_center_id": "CC14",
-      "spend": 8406227.78
-     },
-     {
-      "cost_center_id": "CC12",
-      "spend": 9674274.389999993
+      "cost_center_id": "CC05",
+      "spend": 9259509.21000001
      },
      {
       "cost_center_id": "CC01",
       "spend": 9911199.050000008
+     },
+     {
+      "cost_center_id": "CC09",
+      "spend": 8902142.370000001
      }
     ],
-    "bytes": 0,
+    "bytes": 7920,
     "sql": "SELECT cost_center_id, SUM(cost_usd) AS spend FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`), INTERVAL '2' MONTH) GROUP BY cost_center_id LIMIT 1000"
    },
    {
@@ -2407,12 +2407,16 @@
     ],
     "rows": [
      {
-      "cost_center_id": "CC03",
-      "spend": 15902221.530000003
+      "cost_center_id": "CC15",
+      "spend": 17249090.1
      },
      {
-      "cost_center_id": "CC14",
-      "spend": 16228429.569999997
+      "cost_center_id": "CC03",
+      "spend": 15902221.530000005
+     },
+     {
+      "cost_center_id": "CC05",
+      "spend": 17888911.380000006
      },
      {
       "cost_center_id": "CC13",
@@ -2423,8 +2427,32 @@
       "spend": 19184582.79999999
      },
      {
+      "cost_center_id": "CC07",
+      "spend": 17360809.49999999
+     },
+     {
       "cost_center_id": "CC06",
       "spend": 17407382.37999999
+     },
+     {
+      "cost_center_id": "CC10",
+      "spend": 18175091.580000006
+     },
+     {
+      "cost_center_id": "CC02",
+      "spend": 18368805.209999997
+     },
+     {
+      "cost_center_id": "CC14",
+      "spend": 16228429.569999997
+     },
+     {
+      "cost_center_id": "CC12",
+      "spend": 19231855.29999999
+     },
+     {
+      "cost_center_id": "CC04",
+      "spend": 19818493.030000012
      },
      {
       "cost_center_id": "CC08",
@@ -2433,34 +2461,6 @@
      {
       "cost_center_id": "CC01",
       "spend": 19485137.91
-     },
-     {
-      "cost_center_id": "CC15",
-      "spend": 17249090.1
-     },
-     {
-      "cost_center_id": "CC07",
-      "spend": 17360809.499999985
-     },
-     {
-      "cost_center_id": "CC02",
-      "spend": 18368805.209999997
-     },
-     {
-      "cost_center_id": "CC10",
-      "spend": 18175091.580000006
-     },
-     {
-      "cost_center_id": "CC04",
-      "spend": 19818493.030000012
-     },
-     {
-      "cost_center_id": "CC12",
-      "spend": 19231855.29999999
-     },
-     {
-      "cost_center_id": "CC05",
-      "spend": 17888911.380000006
      },
      {
       "cost_center_id": "CC09",
@@ -2529,28 +2529,44 @@
       "rate_variance_pct": -0.001162598502043144
      },
      {
-      "vendor_id": "V001",
-      "rate_variance_pct": -0.001200400441624505
-     },
-     {
-      "vendor_id": "V002",
-      "rate_variance_pct": 0.0011624756954731197
-     },
-     {
-      "vendor_id": "V003",
-      "rate_variance_pct": -0.00013275314492333656
-     },
-     {
-      "vendor_id": "V004",
-      "rate_variance_pct": 0.12022419409975482
+      "vendor_id": "V023",
+      "rate_variance_pct": -0.0003903529795494798
      },
      {
       "vendor_id": "V005",
       "rate_variance_pct": 0.0005715795427911896
      },
      {
-      "vendor_id": "V006",
-      "rate_variance_pct": 0.0004073774372721495
+      "vendor_id": "V001",
+      "rate_variance_pct": -0.001200400441624505
+     },
+     {
+      "vendor_id": "V015",
+      "rate_variance_pct": 0.2002964756437664
+     },
+     {
+      "vendor_id": "V013",
+      "rate_variance_pct": 0.0003965938142063141
+     },
+     {
+      "vendor_id": "V009",
+      "rate_variance_pct": -0.00018520436175739619
+     },
+     {
+      "vendor_id": "V003",
+      "rate_variance_pct": -0.00013275314492333656
+     },
+     {
+      "vendor_id": "V002",
+      "rate_variance_pct": 0.0011624756954731197
+     },
+     {
+      "vendor_id": "V010",
+      "rate_variance_pct": -8.114147349513878e-05
+     },
+     {
+      "vendor_id": "V016",
+      "rate_variance_pct": 0.000244576402698371
      },
      {
       "vendor_id": "V007",
@@ -2561,64 +2577,48 @@
       "rate_variance_pct": 0.00016539304256890652
      },
      {
-      "vendor_id": "V009",
-      "rate_variance_pct": -0.00018520436175739619
-     },
-     {
-      "vendor_id": "V010",
-      "rate_variance_pct": -8.114147349513878e-05
-     },
-     {
-      "vendor_id": "V011",
-      "rate_variance_pct": 0.0003162559004501464
-     },
-     {
-      "vendor_id": "V012",
-      "rate_variance_pct": -0.0003863606903633521
-     },
-     {
-      "vendor_id": "V013",
-      "rate_variance_pct": 0.0003965938142063141
-     },
-     {
-      "vendor_id": "V014",
-      "rate_variance_pct": -0.00042777661421422586
-     },
-     {
-      "vendor_id": "V015",
-      "rate_variance_pct": 0.2002964756437664
-     },
-     {
-      "vendor_id": "V016",
-      "rate_variance_pct": 0.000244576402698371
+      "vendor_id": "V022",
+      "rate_variance_pct": 0.0004974921241349683
      },
      {
       "vendor_id": "V017",
       "rate_variance_pct": -0.0006670756308826409
      },
      {
-      "vendor_id": "V018",
-      "rate_variance_pct": -0.00032541514282014017
+      "vendor_id": "V021",
+      "rate_variance_pct": -0.0008342080291160459
+     },
+     {
+      "vendor_id": "V006",
+      "rate_variance_pct": 0.0004073774372721495
+     },
+     {
+      "vendor_id": "V011",
+      "rate_variance_pct": 0.0003162559004501464
+     },
+     {
+      "vendor_id": "V014",
+      "rate_variance_pct": -0.00042777661421422586
      },
      {
       "vendor_id": "V019",
       "rate_variance_pct": 0.0004826439926177706
      },
      {
+      "vendor_id": "V018",
+      "rate_variance_pct": -0.00032541514282014017
+     },
+     {
+      "vendor_id": "V012",
+      "rate_variance_pct": -0.0003863606903633521
+     },
+     {
+      "vendor_id": "V004",
+      "rate_variance_pct": 0.12022419409975482
+     },
+     {
       "vendor_id": "V020",
       "rate_variance_pct": 0.15960288962389546
-     },
-     {
-      "vendor_id": "V021",
-      "rate_variance_pct": -0.0008342080291160459
-     },
-     {
-      "vendor_id": "V022",
-      "rate_variance_pct": 0.0004974921241349683
-     },
-     {
-      "vendor_id": "V023",
-      "rate_variance_pct": -0.0003903529795494798
      }
     ],
     "bytes": 0,
@@ -2708,10 +2708,10 @@
     ],
     "rows": [
      {
-      "budget_utilization": 10.052017335411405
+      "budget_utilization": 1.103496568604507
      }
     ],
-    "bytes": 0,
+    "bytes": 8640,
     "sql": "SELECT SAFE_DIVIDE(SUM(cost_usd), SUM(monthly_budget_usd)) AS budget_utilization FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start = (SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`) LIMIT 1000"
    },
    {
@@ -2720,10 +2720,10 @@
     ],
     "rows": [
      {
-      "budget_utilization": 9.190971787141034
+      "budget_utilization": 1.0089721785021049
      }
     ],
-    "bytes": 0,
+    "bytes": 8640,
     "sql": "SELECT SAFE_DIVIDE(SUM(cost_usd), SUM(monthly_budget_usd)) AS budget_utilization FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly` WHERE month_start >= DATE_SUB((SELECT MAX(month_start) FROM `sql-chat-516822.wf_curated.mart_cost_center_monthly`), INTERVAL '11' MONTH) LIMIT 1000"
    },
    {
@@ -2734,63 +2734,63 @@
     "rows": [
      {
       "cost_center_id": "CC15",
-      "budget_utilization": 7.495654841553002
-     },
-     {
-      "cost_center_id": "CC03",
-      "budget_utilization": 9.76096715689194
-     },
-     {
-      "cost_center_id": "CC02",
-      "budget_utilization": 7.669556198547206
-     },
-     {
-      "cost_center_id": "CC06",
-      "budget_utilization": 25.82015527758255
-     },
-     {
-      "cost_center_id": "CC14",
-      "budget_utilization": 6.215318706140349
-     },
-     {
-      "cost_center_id": "CC01",
-      "budget_utilization": 8.378152380553233
-     },
-     {
-      "cost_center_id": "CC12",
-      "budget_utilization": 9.258469314685305
-     },
-     {
-      "cost_center_id": "CC08",
-      "budget_utilization": 26.314385732484094
-     },
-     {
-      "cost_center_id": "CC11",
-      "budget_utilization": 8.30542821384169
-     },
-     {
-      "cost_center_id": "CC10",
-      "budget_utilization": 12.59781295263691
-     },
-     {
-      "cost_center_id": "CC05",
-      "budget_utilization": 6.6207700389932675
-     },
-     {
-      "cost_center_id": "CC09",
-      "budget_utilization": 8.633901549395882
-     },
-     {
-      "cost_center_id": "CC07",
-      "budget_utilization": 25.86204485450667
+      "budget_utilization": 1.1133317328013481
      },
      {
       "cost_center_id": "CC04",
-      "budget_utilization": 10.603383215926497
+      "budget_utilization": 1.033948617222499
+     },
+     {
+      "cost_center_id": "CC06",
+      "budget_utilization": 1.1002929045009424
+     },
+     {
+      "cost_center_id": "CC05",
+      "budget_utilization": 1.2144607763833806
+     },
+     {
+      "cost_center_id": "CC11",
+      "budget_utilization": 1.1639224252983706
+     },
+     {
+      "cost_center_id": "CC03",
+      "budget_utilization": 1.0473769703552271
+     },
+     {
+      "cost_center_id": "CC07",
+      "budget_utilization": 1.0869711609593098
+     },
+     {
+      "cost_center_id": "CC02",
+      "budget_utilization": 1.1153590340092125
+     },
+     {
+      "cost_center_id": "CC14",
+      "budget_utilization": 1.2124424783430177
+     },
+     {
+      "cost_center_id": "CC10",
+      "budget_utilization": 1.1767339951680236
+     },
+     {
+      "cost_center_id": "CC12",
+      "budget_utilization": 0.9809056939642388
+     },
+     {
+      "cost_center_id": "CC08",
+      "budget_utilization": 1.0557021905644113
+     },
+     {
+      "cost_center_id": "CC01",
+      "budget_utilization": 1.097853836395091
      },
      {
       "cost_center_id": "CC13",
-      "budget_utilization": 16.46132539644969
+      "budget_utilization": 1.041569985023961
+     },
+     {
+      "cost_center_id": "CC09",
+      "budget_utilization": 1.1937403269022901
      }
     ],
     "bytes": 10800,
@@ -2805,100 +2805,100 @@
     ],
     "rows": [
      {
-      "vendor_id": "V001",
-      "productivity": 0.7360780401800214
-     },
-     {
-      "vendor_id": "V006",
-      "productivity": 0.780108731438412
-     },
-     {
-      "vendor_id": "V009",
-      "productivity": 0.7808377037898386
-     },
-     {
-      "vendor_id": "V014",
-      "productivity": 0.7432729949319494
-     },
-     {
-      "vendor_id": "V008",
-      "productivity": 0.8308587433702154
-     },
-     {
-      "vendor_id": "V011",
-      "productivity": 0.7625731214964128
-     },
-     {
-      "vendor_id": "V012",
-      "productivity": 0.783676954113307
-     },
-     {
-      "vendor_id": "V019",
-      "productivity": 0.8239857905141278
-     },
-     {
-      "vendor_id": "V020",
-      "productivity": 0.8343622831887926
-     },
-     {
-      "vendor_id": "V023",
-      "productivity": 0.7934465673891503
+      "vendor_id": "V013",
+      "productivity": 0.7813641884398966
      },
      {
       "vendor_id": "V002",
       "productivity": 0.755365836576654
      },
      {
-      "vendor_id": "V004",
-      "productivity": 0.8062749743215931
+      "vendor_id": "V008",
+      "productivity": 0.8308587433702154
      },
      {
-      "vendor_id": "V010",
-      "productivity": 0.8242707634303394
-     },
-     {
-      "vendor_id": "V015",
-      "productivity": 0.8204285658475604
-     },
-     {
-      "vendor_id": "V021",
-      "productivity": 0.7944268069931284
-     },
-     {
-      "vendor_id": "V022",
-      "productivity": 0.777029585158743
-     },
-     {
-      "vendor_id": "V024",
-      "productivity": 0.7119635079294172
-     },
-     {
-      "vendor_id": "V003",
-      "productivity": 0.8208375444038626
+      "vendor_id": "V017",
+      "productivity": 0.8017042698998417
      },
      {
       "vendor_id": "V005",
       "productivity": 0.8291823337058652
      },
      {
-      "vendor_id": "V007",
-      "productivity": 0.9248344293853927
-     },
-     {
-      "vendor_id": "V013",
-      "productivity": 0.7813641884398964
+      "vendor_id": "V009",
+      "productivity": 0.7808377037898386
      },
      {
       "vendor_id": "V016",
       "productivity": 0.774383480476388
      },
      {
-      "vendor_id": "V017",
-      "productivity": 0.8017042698998418
+      "vendor_id": "V024",
+      "productivity": 0.7119635079294172
+     },
+     {
+      "vendor_id": "V014",
+      "productivity": 0.7432729949319493
+     },
+     {
+      "vendor_id": "V019",
+      "productivity": 0.8239857905141278
+     },
+     {
+      "vendor_id": "V004",
+      "productivity": 0.8062749743215931
+     },
+     {
+      "vendor_id": "V020",
+      "productivity": 0.8343622831887925
+     },
+     {
+      "vendor_id": "V007",
+      "productivity": 0.9248344293853927
+     },
+     {
+      "vendor_id": "V021",
+      "productivity": 0.7944268069931284
+     },
+     {
+      "vendor_id": "V006",
+      "productivity": 0.7801087314384121
+     },
+     {
+      "vendor_id": "V023",
+      "productivity": 0.7934465673891503
+     },
+     {
+      "vendor_id": "V001",
+      "productivity": 0.7360780401800213
+     },
+     {
+      "vendor_id": "V015",
+      "productivity": 0.8204285658475605
+     },
+     {
+      "vendor_id": "V003",
+      "productivity": 0.8208375444038626
+     },
+     {
+      "vendor_id": "V010",
+      "productivity": 0.8242707634303393
+     },
+     {
+      "vendor_id": "V022",
+      "productivity": 0.777029585158743
+     },
+     {
+      "vendor_id": "V011",
+      "productivity": 0.7625731214964128
      },
      {
       "vendor_id": "V018",
-      "productivity": 0.5806174447744058
+      "productivity": 0.5806174447744059
+     },
+     {
+      "vendor_id": "V012",
+      "productivity": 0.783676954113307
      }
     ],
     "bytes": 0,
@@ -2911,100 +2911,100 @@
     ],
     "rows": [
      {
-      "vendor_id": "V006",
-      "productivity": 82.05933036638939
-     },
-     {
-      "vendor_id": "V011",
-      "productivity": 108.65302031171899
-     },
-     {
-      "vendor_id": "V013",
-      "productivity": 92.67690120529839
-     },
-     {
-      "vendor_id": "V019",
-      "productivity": 103.72553283063604
-     },
-     {
       "vendor_id": "V020",
       "productivity": 77.4577985637647
      },
      {
-      "vendor_id": "V021",
-      "productivity": 83.38185448663033
-     },
-     {
       "vendor_id": "V024",
-      "productivity": 84.83425363881948
-     },
-     {
-      "vendor_id": "V001",
-      "productivity": 99.07312087409208
-     },
-     {
-      "vendor_id": "V004",
-      "productivity": 108.30973094023902
-     },
-     {
-      "vendor_id": "V010",
-      "productivity": 80.49566556325303
-     },
-     {
-      "vendor_id": "V014",
-      "productivity": 87.32769602725908
+      "productivity": 84.83425363881945
      },
      {
       "vendor_id": "V023",
       "productivity": 91.48833358779862
      },
      {
+      "vendor_id": "V017",
+      "productivity": 92.32930127765508
+     },
+     {
+      "vendor_id": "V007",
+      "productivity": 99.81157945529316
+     },
+     {
+      "vendor_id": "V015",
+      "productivity": 102.5703720211239
+     },
+     {
+      "vendor_id": "V018",
+      "productivity": 101.85617808243398
+     },
+     {
       "vendor_id": "V003",
       "productivity": 76.33012761122706
      },
      {
-      "vendor_id": "V005",
-      "productivity": 86.63858396894284
-     },
-     {
-      "vendor_id": "V008",
-      "productivity": 84.77172522716587
+      "vendor_id": "V010",
+      "productivity": 80.49566556325306
      },
      {
       "vendor_id": "V009",
       "productivity": 80.02523909150696
      },
      {
+      "vendor_id": "V021",
+      "productivity": 83.38185448663033
+     },
+     {
       "vendor_id": "V012",
       "productivity": 85.69477024497
      },
      {
-      "vendor_id": "V016",
-      "productivity": 98.92819859104601
+      "vendor_id": "V005",
+      "productivity": 86.63858396894284
      },
      {
-      "vendor_id": "V017",
-      "productivity": 92.32930127765508
+      "vendor_id": "V014",
+      "productivity": 87.3276960272591
      },
      {
       "vendor_id": "V002",
       "productivity": 96.4700560517714
      },
      {
-      "vendor_id": "V007",
-      "productivity": 99.81157945529317
+      "vendor_id": "V019",
+      "productivity": 103.72553283063604
      },
      {
-      "vendor_id": "V015",
-      "productivity": 102.57037202112392
+      "vendor_id": "V004",
+      "productivity": 108.30973094023904
      },
      {
-      "vendor_id": "V018",
-      "productivity": 101.85617808243397
+      "vendor_id": "V006",
+      "productivity": 82.0593303663894
+     },
+     {
+      "vendor_id": "V008",
+      "productivity": 84.77172522716589
+     },
+     {
+      "vendor_id": "V013",
+      "productivity": 92.67690120529839
+     },
+     {
+      "vendor_id": "V001",
+      "productivity": 99.07312087409207
+     },
+     {
+      "vendor_id": "V016",
+      "productivity": 98.92819859104603
      },
      {
       "vendor_id": "V022",
       "productivity": 100.16245070128424
+     },
+     {
+      "vendor_id": "V011",
+      "productivity": 108.65302031171899
      }
     ],
     "bytes": 0,

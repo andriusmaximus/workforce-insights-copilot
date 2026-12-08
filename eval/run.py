@@ -3,7 +3,7 @@
   python -m eval.run --variants retrieval,bypass [--only S01,J02] [--limit 5] [--embeddings]
                      [--run-id ID]    # resume: skips (variant, case) rows already in eval/runs/ID.jsonl
                      [--local]        # offline plumbing check: oracle LLM + synthetic snapshot, no Ollama/BigQuery
-                     [--no-bq] [--md docs/eval_report.md]
+                     [--no-bq] [--md docs/eval/report.md]
 
 Live runs need Ollama, BigQuery, the per-role service accounts (nl2sql/setup_principals.sh) and a gold snapshot
 (python -m eval.validate_gold --bq). Retrieval is lexical-only except for arms that declare embeddings (retrieval_hybrid) or --embeddings;
@@ -30,7 +30,7 @@ from nl2sql.hooks import ListAudit
 
 RUNS = gold.ROOT / "eval" / "runs"
 ANNOTATIONS = gold.ROOT / "eval" / "annotations.yaml"
-DEFAULT_MD = gold.ROOT / "docs" / "eval_report.md"
+DEFAULT_MD = gold.ROOT / "docs" / "eval" / "report.md"
 RESULT_ROWS_KEPT = 200          # stored per answer so a run can be re-scored offline
 
 
