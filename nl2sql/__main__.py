@@ -3,11 +3,9 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 
 from nl2sql import AgentConfig, from_env
-from nl2sql.hooks import JsonlAudit, NullAudit
 from nl2sql.llm import OllamaLLM
 from pipeline.config import load_config
 from semantic import load
@@ -31,14 +29,9 @@ def main(argv: list[str] | None = None) -> int:
     cfg = from_env(load_config())
     llm = OllamaLLM(cfg)
     model = load()
-    if a.audit_bq:
-        from nl2sql.executor import principal_client
-        from nl2sql.hooks import BigQueryAudit
-        sa = os.environ.get("NL2SQL_AUDIT_PRINCIPAL", "nl2sql-audit-writer")
-        audit = BigQueryAudit(principal_client(cfg, sa), f"{cfg.cfg.ops}.nl2sql_audit")
-    else:
-        audit = JsonlAudit(a.audit_log) if a.audit_log else NullAudit()
-    if os.environ.get("NL2SQL_REQUIRE_AUDIT", "0") in ("1", "true", "yes") and not audit.durable:
+    from nl2sql.factory import audit_missing, build_audit
+    audit = build_audit(cfg, audit_bq=a.audit_bq, audit_log=a.audit_log)
+    if audit_missing(audit):
         print("NL2SQL_REQUIRE_AUDIT is set but no durable audit sink is configured "
               "(use --audit-bq or --audit-log)", file=sys.stderr)
         return 2

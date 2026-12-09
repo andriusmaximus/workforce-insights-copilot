@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workforce Insights Copilot</title>
+  <link rel="stylesheet" href="/static/chat.css">
+</head>
+<body>
+  <header>
+    <h1>Workforce Insights Copilot</h1>
+    <span id="ident" class="pill"></span>
+    <span id="banner" class="pill warn" hidden>REPLAY: canned results, nothing is queried</span>
+  </header>
+  <main id="log" aria-live="polite"></main>
+  <section id="examples" hidden></section>
+  <form id="form" autocomplete="off">
+    <input id="q" type="text" maxlength="1000" placeholder="Ask about vendors, cost, attrition, rate drift..." required>
+    <button id="send" type="submit">Ask</button>
+  </form>
+  <script src="/static/vendor/vega.min.js"></script>
+  <script src="/static/vendor/vega-lite.min.js"></script>
+  <script src="/static/vendor/vega-embed.min.js"></script>
+  <script src="/static/vendor/vega-interpreter.min.js"></script>
+  <script src="/static/chat.js"></script>
+</body>
+</html>

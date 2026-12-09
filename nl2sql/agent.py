@@ -138,7 +138,7 @@ class NL2SQLAgent:
 
     @staticmethod
     def _withhold(ans: Answer) -> None:
-        ans.rows, ans.columns, ans.sql, ans.metrics_used, ans.chart_hint = [], [], "", [], None
+        ans.rows, ans.columns, ans.column_types, ans.sql, ans.metrics_used, ans.chart_hint = [], [], [], "", [], None
 
     def _run(self, ans: Answer, question: str, role: str, vendor_scope: str | None) -> None:
         if role not in self.model.roles:
@@ -235,6 +235,7 @@ class NL2SQLAgent:
 
             ans.status, ans.sql = "ok", g.sql
             ans.columns, ans.rows, ans.bytes_processed = result.columns, result.rows, result.bytes_processed
+            ans.column_types = list(getattr(result, "types", None) or [])
             ans.job_id = result.job_id
             ans.metrics_used = [self._definition(n, role) for n in g.metrics_verified]
             self._finish(ans, question)

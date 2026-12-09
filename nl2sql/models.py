@@ -68,6 +68,7 @@ class Answer:
     metric_mismatch: bool = False
     assumptions: list[str] = field(default_factory=list)
     columns: list[str] = field(default_factory=list)
+    column_types: list[str] = field(default_factory=list)   # BigQuery types parallel to columns (may be empty)
     rows: list[dict] = field(default_factory=list)
     attempts: list[Attempt] = field(default_factory=list)
     rewrites: list[str] = field(default_factory=list)

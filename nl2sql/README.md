@@ -65,6 +65,8 @@ surface every reading; the default is stated in `assumptions`. Gold-set question
 
 ## Known limits (read before trusting)
 
+- The chat UI (`app/`) fixes one role/scope per process and has no auth layer: bind to localhost only, and run one
+  process per identity. Charts are rule-based (no model-written specs) and results may be cut off at the row limit.
 - Guardrails are **defence in depth**. Authoritative enforcement is the data layer (component 4): one service
   account per role and vendor scope (`nl2sql/setup_principals.sh`), column policy tags, row access policies and
   table grants applied by `python -m semantic.enforce --apply`. On by default; set `NL2SQL_PER_ROLE_IDENTITIES=0` for the single-identity dev fallback.
