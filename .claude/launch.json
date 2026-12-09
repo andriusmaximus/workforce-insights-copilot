@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "chat-replay",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": ["-m", "app", "--replay", "--port", "8000"],
+      "port": 8000
+    }
+  ]
+}
