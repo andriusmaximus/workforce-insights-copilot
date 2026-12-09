@@ -14,3 +14,6 @@ sqlglot
 numpy
 # ML for savings (component 5); pinned minor because KMeans output varies across versions
 scikit-learn>=1.9,<1.10
+fastapi>=0.110
+uvicorn>=0.29
+httpx>=0.27

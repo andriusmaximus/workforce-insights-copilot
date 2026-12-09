@@ -67,6 +67,7 @@ class ExecResult:
     rows: list[dict]
     bytes_processed: int = 0
     job_id: str = ""
+    types: list[str] = field(default_factory=list)   # BigQuery field types, parallel to columns
 
 
 class Executor(Protocol):
@@ -158,7 +159,7 @@ class BigQueryExecutor:
             cols = [f.name for f in it.schema]
             rows = [{c: jsonable(r[c]) for c in cols} for r in it]
             return ExecResult(columns=cols, rows=rows, bytes_processed=int(job.total_bytes_processed or 0),
-                              job_id=str(job.job_id or ""))
+                              job_id=str(job.job_id or ""), types=[str(f.field_type) for f in it.schema])
         except Exception as ex:                                  # noqa: BLE001
             raise self._wrap(ex) from ex
 
