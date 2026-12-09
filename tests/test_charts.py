@@ -148,3 +148,20 @@ def test_gold_snapshot_specs_are_safe(cid, res):
     assert fields <= {f"c{i}" for i in range(len(cols))}
     used = {e["field"] for e in spec["encoding"].values() if isinstance(e, dict) and "field" in e}
     assert used <= fields
+
+
+def test_id_and_name_columns_chart_by_name_with_id_in_tooltip():
+    cols = ["vendor_id", "vendor_name", "cost"]
+    r = rows_of(cols, ("V1", "Acme", 3.0), ("V2", "Beta", 2.0))
+    out = build_chart(cols, ["STRING", "STRING", "FLOAT"], r)
+    assert out["type"] == "bar"
+    enc = out["vega_lite"]["encoding"]
+    assert enc["x"]["field"] == "c1"
+    assert {t["field"] for t in enc["tooltip"]} == {"c0", "c1", "c2"}
+
+
+def test_constant_text_columns_are_ignored_in_a_time_series():
+    cols = ["vendor_id", "vendor_name", "week", "cph"]
+    r = rows_of(cols, *[("V1", "Acme", f"2025-01-{d:02d}", float(d)) for d in (6, 13, 20)])
+    out = build_chart(cols, ["STRING", "STRING", "DATE", "FLOAT"], r)
+    assert out["type"] == "line" and "color" not in out["vega_lite"]["encoding"]

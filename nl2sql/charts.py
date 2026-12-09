@@ -95,6 +95,12 @@ def build_chart(columns: list[str], types: list[str] | None, rows: list[dict],
     kinds = [_kind(c, t, [r.get(c) for r in rows]) for c, t in zip(columns, types)]
     idx = {k: [i for i, kk in enumerate(kinds) if kk == k] for k in ("measure", "temporal", "ordinal", "category", "nested")}
     axis = idx["temporal"] + idx["ordinal"]
+    # Live results usually carry an id and a name for the same entity, and often a column that is the
+    # same on every row (a single-vendor filter). Constant columns are dropped; of the varying text
+    # columns the *_name one labels the mark and the others go to the tooltip.
+    varying = [i for i in idx["category"] if len({r.get(columns[i]) for r in rows}) > 1]
+    label = next((i for i in varying if columns[i].lower().endswith("name")), varying[0] if varying else None)
+    extras = [i for i in varying if i != label][:2]
 
     if idx["nested"]:
         return _result("table", None, cut, truncated)
@@ -118,7 +124,7 @@ def build_chart(columns: list[str], types: list[str] | None, rows: list[dict],
 
     base = {"$schema": VEGA_LITE_SCHEMA, "width": "container", "height": 300, "config": {"view": {"stroke": None}}}
 
-    if len(axis) == 1 and len(idx["category"]) <= 1:
+    if len(axis) == 1:
         x = axis[0]
         enc = {"x": {"field": f"c{x}", "type": "temporal" if kinds[x] == "temporal" else "ordinal",
                      "title": _title(columns[x])},
@@ -126,18 +132,20 @@ def build_chart(columns: list[str], types: list[str] | None, rows: list[dict],
                "tooltip": [{"field": f"c{x}", "title": _title(columns[x])},
                            {"field": f"c{m}", "title": _title(columns[m]), "format": fmt}]}
         sel = [x, m]
-        if idx["category"]:
-            c = idx["category"][0]
+        if label is not None:
+            c = label
             if len({r.get(columns[c]) for r in rows}) > MAX_SERIES:
                 return _result("table", None, f"More than {MAX_SERIES} series: shown as a table. {cut}".strip(), truncated)
             enc["color"] = {"field": f"c{c}", "type": "nominal", "title": _title(columns[c])}
             enc["tooltip"].insert(1, {"field": f"c{c}", "title": _title(columns[c])})
-            sel = [x, c, m]
+            for e in extras:
+                enc["tooltip"].insert(2, {"field": f"c{e}", "title": _title(columns[e])})
+            sel = [x, c, m] + extras
         spec = {**base, "data": {"values": data(sel)}, "mark": {"type": "line", "point": True}, "encoding": enc}
         return _result("line", spec, cut, truncated)
 
-    if not axis and len(idx["category"]) == 1:
-        c = idx["category"][0]
+    if not axis and label is not None:
+        c = label
         shown, note = rows, cut
         if len(rows) > MAX_BARS:
             shown = sorted((r for r in rows if _is_num(r.get(columns[m]))),
@@ -147,9 +155,10 @@ def build_chart(columns: list[str], types: list[str] | None, rows: list[dict],
         cat = {"field": f"c{c}", "type": "nominal", "title": _title(columns[c]),
                "sort": "-x" if horizontal else "-y"}
         enc = {"y": cat, "x": mfield(m)} if horizontal else {"x": cat, "y": mfield(m)}
-        enc["tooltip"] = [{"field": f"c{c}", "title": _title(columns[c])},
-                          {"field": f"c{m}", "title": _title(columns[m]), "format": fmt}]
-        values = [{f"c{i}": _clean(r.get(columns[i])) for i in (c, m)} for r in shown]
+        enc["tooltip"] = ([{"field": f"c{c}", "title": _title(columns[c])}]
+                          + [{"field": f"c{e}", "title": _title(columns[e])} for e in extras]
+                          + [{"field": f"c{m}", "title": _title(columns[m]), "format": fmt}])
+        values = [{f"c{i}": _clean(r.get(columns[i])) for i in [c, m] + extras} for r in shown]
         spec = {**base, "data": {"values": values}, "mark": "bar", "encoding": enc}
         return _result("bar", spec, note, truncated)
 
