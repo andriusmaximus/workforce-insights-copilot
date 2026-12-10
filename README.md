@@ -29,8 +29,6 @@ BigQuery: wf_raw -> wf_staging -> wf_curated (marts, ML tables), wf_ops (audit, 
 
 No full architecture diagram or single-command demo exists yet. The closest thing is the canned-data chat UI:
 `python -m app --replay`. It needs the pip requirements and `eval/gold_results.json`, but no Ollama and no BigQuery.
-Note that `app/` is not yet committed to git.
-
 ## For privacy and legal reviewers
 
 This section is a plain-language summary. Evidence and detail are in
