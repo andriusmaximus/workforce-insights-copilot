@@ -28,6 +28,9 @@ GENERIC = {
     "failed": "The question could not be answered. Try rephrasing it or narrowing it down.",
     "blocked": "This request was blocked by policy.",
 }
+# The agent reports a role that may not read a table as a repairable guardrail failure; for a dashboard tile
+# (fixed SQL, no model to repair it) that is simply "not available".
+_DENIED_KINDS = {"E_ROLE_ENTITY", "E_ACCESS", "E_SCOPE", "E_FORBIDDEN_SOURCE"}
 _DEFINITION_KEYS = ("name", "unit", "description", "formula", "table", "default_window")
 
 
@@ -162,8 +165,8 @@ def create_app(answerer: Answerer, row_limit: int = 1000, dashboards=None) -> Fa
         body = serialize(dashboards.run(dashboard_id, tile_id), row_limit)
         body["title"] = dashboards.title(dashboard_id, tile_id)
         if body["status"] != "ok":                           # the tile is not the user's question: say so plainly
-            body["answer_text"] = ("Not available for this role." if body["status"] == "blocked"
-                                   else "This tile could not be loaded.")
+            denied = body["status"] == "blocked" or body.get("error_kind") in _DENIED_KINDS
+            body["answer_text"] = "Not available for this role." if denied else "This tile could not be loaded."
         return JSONResponse(body)
 
     @app.get("/")

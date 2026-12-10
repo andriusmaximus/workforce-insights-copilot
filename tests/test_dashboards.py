@@ -95,7 +95,7 @@ def test_blocked_tile_says_only_not_available():
             body = c.get(f"/api/dashboards/{d.id}/{t.id}").json()
             if body["status"] != "ok":
                 saw_blocked = True
-                assert body["answer_text"] in ("Not available for this role.", "This tile could not be loaded.")
+                assert body["answer_text"] == "Not available for this role."
                 assert not {"sql", "rows", "chart"} & set(body)
     assert saw_blocked, "vendor_manager must not be able to read every tile (ML savings tables have no vendor scope)"
 
