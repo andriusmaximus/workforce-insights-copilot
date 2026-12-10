@@ -1,7 +1,7 @@
 # Security and privacy note (component 4)
 
 All data is **synthetic**. No real workforce data is, or should ever be, loaded. This note describes what is enforced,
-where, how it was tested, and what is not covered. Results are from `docs/security_results.md` and the table
+where, how it was tested, and what is not covered. Results are from `docs/security/results.md` and the table
 `wf_ops.security_test_results`; the access matrix was measured on the real project, not assumed.
 
 ## 1. Access model

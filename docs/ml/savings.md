@@ -2,7 +2,7 @@
 
 **All figures come from synthetic data and stated assumptions. They are estimates, not measured savings.**
 Numbers below are from the default generator run (seed 42, 6,000 workers, 24 vendors) through
-`python -m ml.run --local`; `docs/ml_results.md` holds the validation against the planted ground truth.
+`python -m ml.run --local`; `docs/ml/results.md` holds the validation against the planted ground truth.
 
 ## Headline
 

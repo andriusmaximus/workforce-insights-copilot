@@ -12,9 +12,9 @@ Start here:
 | For | Read |
 |---|---|
 | Leadership | [`docs/exec_one_pager.md`](docs/exec_one_pager.md) |
-| Privacy and legal review | the section below, then [`docs/security_privacy_note.md`](docs/security_privacy_note.md) |
+| Privacy and legal review | the section below, then [`docs/security/privacy_note.md`](docs/security/privacy_note.md) |
 | Accuracy | [`docs/eval/report.md`](docs/eval/report.md), [`docs/eval/findings.md`](docs/eval/findings.md) |
-| Savings model | [`docs/ml_savings.md`](docs/ml_savings.md) |
+| Savings model | [`docs/ml/savings.md`](docs/ml/savings.md) |
 | Setup, commands, architecture rules | [`CLAUDE.md`](CLAUDE.md) (commands are kept there only) |
 
 ## Architecture sketch
@@ -27,7 +27,7 @@ nl2sql agent: retrieval (semantic layer) -> local LLM -> SQL guardrails -> dry r
 BigQuery: wf_raw -> wf_staging -> wf_curated (marts, ML tables), wf_ops (audit, test results)
 ```
 
-Full diagram: [`docs/architecture.md`](docs/architecture.md).
+Full diagram: [`docs/architecture/README.md`](docs/architecture/README.md).
 
 ## One-command demo
 
@@ -41,7 +41,7 @@ Dashboards and free-form questions need live mode (see `CLAUDE.md`).
 ## For privacy and legal reviewers
 
 This section is a plain-language summary. Evidence and detail are in
-[`docs/security_privacy_note.md`](docs/security_privacy_note.md) and [`docs/security_results.md`](docs/security_results.md).
+[`docs/security/privacy_note.md`](docs/security/privacy_note.md) and [`docs/security/results.md`](docs/security/results.md).
 
 **Data handling**
 - All data is synthetic. Personal fields (name, email, phone, date of birth, home city) exist only in the raw and

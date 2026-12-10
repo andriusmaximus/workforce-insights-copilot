@@ -2,10 +2,10 @@
 
 All data is synthetic.
 
-![Architecture diagram](diagrams/architecture.png)
+![Architecture diagram](architecture.png)
 
-Vector version: [`diagrams/architecture.svg`](diagrams/architecture.svg). Regenerate with
-`python docs/diagrams/architecture.py` (needs Graphviz `dot` and `pip install -r requirements-docs.txt`).
+Vector version: [`architecture.svg`](architecture.svg). Regenerate with
+`python docs/architecture/architecture.py` (needs Graphviz `dot` and `pip install -r requirements-docs.txt`).
 
 Legend: green = pipeline data flow, blue = question and answer path (the vertical blue arrow is the agent's
 read-only query of `wf_curated` through the per-role or per-vendor service account), red = audit row written

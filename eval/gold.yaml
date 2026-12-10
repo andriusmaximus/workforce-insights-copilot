@@ -2,7 +2,7 @@
 # Rules: data-relative windows only (MAX(time_col)); ranked questions name N; ORDER BY has a tie-break;
 # KPI cases (kpi: true) are compiled from the semantic layer and capped at about a third of the set.
 # Revised once after an independent review (window + ambiguous tiers) and before the full3 run; run full2 used the
-# first version (docs/eval_report_run2_gold_v1.md). Freeze before the first live run: the report records `python -m eval.validate_gold --hash`.
+# first version (docs/eval/history/full2.md). Freeze before the first live run: the report records `python -m eval.validate_gold --hash`.
 cases:
   # ======================================================================= simple_filter
   - id: S01

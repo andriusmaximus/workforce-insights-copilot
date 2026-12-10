@@ -1,6 +1,6 @@
 """Error taxonomy. Rule-based only where the signal is unambiguous (guardrail/executor codes, status, result
 shape); valid-SQL-wrong-answer cases get a coarse bucket plus `needs_review` for manual annotation
-(eval/annotations.yaml, PR3), because "wrong window" vs "wrong grain" vs "wrong formula" cannot be told
+(eval/annotations.yaml), because "wrong window" vs "wrong grain" vs "wrong formula" cannot be told
 apart from the result alone."""
 from __future__ import annotations
 

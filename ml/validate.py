@@ -3,7 +3,7 @@
     python -m ml.validate --data-dir data/raw      # needs data/raw/_ground_truth.json (from data_gen/generate.py)
 
 Ground truth is read from local files only: never loaded into BigQuery, never shown to the agent, and only
-AGGREGATE metrics are written (docs/ml_results.md). Planted effects are large relative to noise, so these are
+AGGREGATE metrics are written (docs/ml/results.md). Planted effects are large relative to noise, so these are
 sanity checks that the pipeline recovers what was planted, not evidence of real-world accuracy."""
 from __future__ import annotations
 
@@ -92,12 +92,12 @@ def to_markdown(r: dict) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data-dir", type=Path, default=Path(__file__).resolve().parent.parent / "data" / "raw")
-    ap.add_argument("--write-docs", action="store_true", help="write docs/ml_results.md")
+    ap.add_argument("--write-docs", action="store_true", help="write docs/ml/results.md")
     a = ap.parse_args()
     r = run(a.data_dir)
     print(json.dumps(r, indent=2, default=str))
     if a.write_docs:
-        p = Path(__file__).resolve().parent.parent / "docs" / "ml_results.md"
+        p = Path(__file__).resolve().parent.parent / "docs" / "ml" / "results.md"
         p.write_text(to_markdown(r))
         print(f"wrote {p}")
 

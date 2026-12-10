@@ -71,7 +71,7 @@ surface every reading; the default is stated in `assumptions`. Gold-set question
   account per role and vendor scope (`nl2sql/setup_principals.sh`), column policy tags, row access policies and
   table grants applied by `python -m semantic.enforce --apply`. On by default; set `NL2SQL_PER_ROLE_IDENTITIES=0` for the single-identity dev fallback.
   Without it the executor uses a single identity (`NL2SQL_IMPERSONATE_SA`, or your own ADC, which is not
-  read-only) and the CLI warns that BigQuery cannot separate roles. See `docs/security_privacy_note.md`.
+  read-only) and the CLI warns that BigQuery cannot separate roles. See `docs/security/privacy_note.md`.
 - `vendor_manager` row scope is injected by the guardrails from a caller-supplied `--scope`; the
   caller must derive it from a trusted identity, not from user text.
 - Join keys are checked at table-pair level (declared join exists), not key-by-key.

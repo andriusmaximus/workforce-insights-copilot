@@ -33,4 +33,4 @@ Leadership questions about contractors and vendors wait on analysts hand-writing
 2. **Executive read-only** on a KPI whitelist. **Vendor managers** only after end-user identity passthrough.
 
 <!-- sources -->
-Sources: `docs/` ml_savings, ml_results, eval, security_results. Eval Run `full4`, model `qwen3.6:35b`, seed 42; figures predate the later guardrail fix and the 2026-12-08 generator change. Strict scoring; the looser 64% rule was chosen after seeing results.
+Sources: `docs/ml/`, `docs/eval/`, `docs/security/results.md`. Eval Run `full4`, model `qwen3.6:35b`, seed 42; figures predate the later guardrail fix and the 2026-12-08 generator change. Strict scoring; the looser 64% rule was chosen after seeing results.

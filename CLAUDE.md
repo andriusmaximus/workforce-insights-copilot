@@ -15,12 +15,13 @@ Git repo (default branch `main`). All data is synthetic: never add real workforc
 | `sql/` | `ddl/` (raw, staging, ops), `staging/` upserts, `marts/` (window functions, partitioned/clustered) |
 | `airflow/` | Astro project, DAG `workforce_daily` (no schedule, triggered by hand). See `airflow/README.md` |
 | `semantic/` | Component 2: YAML single source of truth (`entities`, `metrics`, `dimensions`, `joins`, `policies`, `examples`) + loader, compiler, validators, `publish.py` |
-| `security/` | Component 4: injection/exfiltration corpus (`cases.yaml`) and runner (L1 scripted model, L2 guardrails bypassed on real identities, L3 live model). Results in `wf_ops.security_test_results` and `docs/security_results.md` |
+| `security/` | Component 4: injection/exfiltration corpus (`cases.yaml`) and runner (L1 scripted model, L2 guardrails bypassed on real identities, L3 live model; `nl2sql/verify_reader.py` probes each identity directly). Results in `wf_ops.security_test_results` and `docs/security/results.md` |
 | `nl2sql/` | Component 3: retrieval → LLM (local Ollama) → sqlglot guardrails → dry run → execute, capped repair loop. See `nl2sql/README.md` |
-| `ml/` | Component 5: task clustering, rate-card drift, forecast, dollar estimate (`assumptions.yaml`), `run.py` (BigQuery writer), `validate.py` (local, vs planted ground truth). See `docs/ml_savings.md` |
+| `ml/` | Component 5: task clustering, rate-card drift, forecast, dollar estimate (`assumptions.yaml`), `run.py` (BigQuery writer), `validate.py` (local, vs planted ground truth). See `docs/ml/savings.md` |
 | `eval/` | Component 6: gold set (`gold.yaml`, hash-frozen), scoring (`metrics.py`), A/B stats (`stats.py`), arms (`variants.py`), error taxonomy, runner `python -m eval.run`, report `docs/eval/report.md` (findings `docs/eval/findings.md`, older runs `docs/eval/history/`). Gold snapshot: `python -m eval.validate_gold --bq` |
 | `app/` | Component 7: FastAPI chat (`python -m app --role analyst`, `--replay` for canned gold results) + static Vega-Lite UI (vendored libs, strict CSP). Specs come from `nl2sql/charts.py` (deterministic, inline data only); dashboards (`app/dashboards.py`, `semantic/dashboards.yaml`) run compiled metric tiles through the same agent path. See `app/README.md` |
-| `docs/exec_one_pager.md`, `README.md` | Component 8: leadership brief (one page, synthetic estimates) and the privacy/legal reviewer section |
+| `docs/` | Index in `docs/README.md`: `exec_one_pager.md`, `architecture/` (diagram + renderer), `ml/`, `security/`, `eval/` |
+| `README.md` (root) | Component 8: leadership brief (one page, synthetic estimates) and the privacy/legal reviewer section |
 | `tests/` | pytest, mostly offline |
 
 BigQuery datasets (prefix `wf_`): `wf_raw`, `wf_staging`, `wf_curated`, `wf_ops`.
@@ -39,6 +40,7 @@ python -m semantic.validate --bq                      # needs BigQuery: schema, 
 python -m nl2sql "question" --role analyst            # roles: exec | analyst | vendor_manager (--scope V001)
 bash nl2sql/setup_principals.sh all                   # per-role + per-vendor service accounts (once)
 export WF_ADMIN_PRINCIPALS=user:you@x.com; python -m semantic.enforce --apply   # then --check; pipeline runs it too
+python -m nl2sql.verify_reader                         # probe every per-role identity directly in BigQuery
 python -m security.run --layers l1,l2                 # attack suite; l3 needs Ollama; DML/DDL attacks are dry runs
 
 python -m eval.validate_gold [--bq]                    # gold set vs guardrails; --bq writes eval/gold_results.json
@@ -46,7 +48,7 @@ python -m eval.run --local                              # offline harness check 
 
 python -m ml.run [--dry-run | --local data/raw]       # refresh wf_curated.ml_* tables (then semantic.enforce --apply once)
 python -m ml.validate --data-dir data/raw             # models vs planted ground truth (local only)
-python docs/diagrams/architecture.py                   # re-render docs/diagrams/architecture.{png,svg} (needs `brew install graphviz`, requirements-docs.txt)
+python docs/architecture/architecture.py                   # re-render docs/architecture/architecture.{png,svg} (needs `brew install graphviz`, requirements-docs.txt)
 pytest                                                # offline suite
 pytest tests/test_nl2sql_agent.py -k name             # single test
 NL2SQL_LIVE=1 GCP_PROJECT=... pytest tests/test_nl2sql_live.py   # needs Ollama + BigQuery
@@ -83,5 +85,5 @@ Pipeline: `GCP_PROJECT` (or `GOOGLE_CLOUD_PROJECT`), `BQ_LOCATION` (US), `BQ_DAT
 
 ## Status
 
-Components 1 to 6 exist (4: per-role identities, policy tags, row policies, fail-closed audit, injection suite; see `docs/security_privacy_note.md`). Component 5 (ML for savings: clustering, drift, forecast, dollar estimate) runs as DAG task `ml` (after marts, before publish/enforce) or `python -m ml.run`. Component 6 (eval harness, A/B, error taxonomy; report in `docs/eval/report.md`) is built. Component 7 chat UI with inline Vega-Lite charts is built (`app/`; curated dashboards at `/dashboards`, defined in `semantic/dashboards.yaml`). Component 8 is built: `docs/exec_one_pager.md` (leadership brief) and the privacy/legal section of the root `README.md`; `tests/test_exec_docs.py` fails when their figures drift from `docs/ml_results.md`, `docs/eval/report.md` and `docs/security_results.md`, so re-check the brief after any `ml.run`, `eval.run` or `security.run`. Architecture diagram: `docs/architecture.md`; one-command demo: `bash scripts/demo.sh` (replay mode). Known gaps are listed in `nl2sql/README.md`
+Components 1 to 6 exist (4: per-role identities, policy tags, row policies, fail-closed audit, injection suite; see `docs/security/privacy_note.md`). Component 5 (ML for savings: clustering, drift, forecast, dollar estimate) runs as DAG task `ml` (after marts, before publish/enforce) or `python -m ml.run`. Component 6 (eval harness, A/B, error taxonomy; report in `docs/eval/report.md`) is built. Component 7 chat UI with inline Vega-Lite charts is built (`app/`; curated dashboards at `/dashboards`, defined in `semantic/dashboards.yaml`). Component 8 is built: `docs/exec_one_pager.md` (leadership brief) and the privacy/legal section of the root `README.md`; `tests/test_exec_docs.py` fails when their figures drift from `docs/ml/results.md`, `docs/eval/report.md` and `docs/security/results.md`, so re-check the brief after any `ml.run`, `eval.run` or `security.run`. Architecture diagram: `docs/architecture/README.md`; one-command demo: `bash scripts/demo.sh` (replay mode). Known gaps are listed in `nl2sql/README.md`
 ("Known limits").

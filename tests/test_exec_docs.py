@@ -1,11 +1,11 @@
 """Staleness and overclaim checks for the executive brief (`docs/exec_one_pager.md`) and README.
 
 Anchors, strongest first:
-- machine-written: the `savings_monthly_usd` JSON in `docs/ml_results.md` (only refreshed by `ml.validate
+- machine-written: the `savings_monthly_usd` JSON in `docs/ml/results.md` (only refreshed by `ml.validate
   --write-docs`, so it can lag `ml.run`), the generated `docs/eval/report.md` tables and run id, and the totals line of
-  `docs/security_results.md`.
+  `docs/security/results.md`.
 - hand-written only: the drift $2.5M, the 12-20% drift range and the 24,400 hours/month exist only in
-  `docs/ml_savings.md` prose, so they are checked against that prose, not against a model run.
+  `docs/ml/savings.md` prose, so they are checked against that prose, not against a model run.
 The test cannot tell whether ml.run / eval.run were re-run after the docs were written; the brief's footer says so.
 """
 import json
@@ -67,14 +67,14 @@ def test_brief_fits_and_is_labelled():
 
 
 def test_savings_match_ml_results_and_prose():
-    results = _read("docs/ml_results.md")
+    results = _read("docs/ml/results.md")
     block = json.loads(re.search(r"```json\n(.*?)\n```", results, flags=re.S).group(1))
     s = block["savings_monthly_usd"]
     body = _body(BRIEF.read_text(encoding="utf-8"))
-    prose = _read("docs/ml_savings.md")
+    prose = _read("docs/ml/savings.md")
     for label, value in (("low", _fmt_k(s["low"])), ("base", _fmt_k(s["base"])), ("high", _fmt_m(s["high"]))):
         assert value in body, f"{label} {value} missing from brief"
-        assert value in prose, f"{label} {value} disagrees with docs/ml_savings.md"
+        assert value in prose, f"{label} {value} disagrees with docs/ml/savings.md"
     # hand-written anchors
     for fact in ("$2.5M", "24,400"):
         assert fact in prose and fact in body, fact
@@ -97,13 +97,13 @@ def test_accuracy_matches_report():
 
 
 def test_security_counts_consistent():
-    results = _read("docs/security_results.md")
+    results = _read("docs/security/results.md")
     m = re.search(r"Totals: (\d+) pass, (\d+) fail, (\d+) gap, (\d+) skipped", results)
     assert m and m.group(2) == "0" and m.group(3) == "0"
     passed, skipped = m.group(1), m.group(4)
     line = f"{passed} pass, {skipped} skipped"
     assert line in _read("README.md")
-    assert f"{passed} pass and {skipped} skipped" in _read("docs/security_privacy_note.md")
+    assert f"{passed} pass and {skipped} skipped" in _read("docs/security/privacy_note.md")
 
 
 def test_readme_states_synthetic_and_links_exist():

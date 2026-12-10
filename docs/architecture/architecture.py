@@ -1,10 +1,10 @@
-"""Architecture diagram for docs/architecture.md.
+"""Architecture diagram for docs/architecture/README.md.
 
-Render: python docs/diagrams/architecture.py   (needs graphviz `dot` + requirements-docs.txt)
+Render: python docs/architecture/architecture.py   (needs graphviz `dot` + requirements-docs.txt)
 Writes architecture.png and architecture.svg next to this file.
 
 Layout: data pipeline on top (data first), query path below, one short link where the agent reads curated data.
-No edge labels: steps are numbered in node labels and edge colours are explained in docs/architecture.md.
+No edge labels: steps are numbered in node labels and edge colours are explained in docs/architecture/README.md.
 """
 from pathlib import Path
 
@@ -85,3 +85,11 @@ for fmt in ("png", "svg"):
         # horizontal rows: data pipeline on top, app and agent below
         for row in ([gen, load, raw, stage, stg, marts, cur, govern], [ui, app, ret, llm, gr, audit, exe]):
             d.dot.body.append("{rank=same; " + "; ".join(f'"{x._id}"' for x in row) + "}")
+
+# The renderer links icons by absolute path into site-packages; inline them so the SVG is portable and
+# carries no local paths.
+import base64, re
+_svg = OUT / "architecture.svg"
+_svg.write_text(re.sub(r'xlink:href="(/[^"]+\.png)"',
+                       lambda m: 'xlink:href="data:image/png;base64,' + base64.b64encode(Path(m.group(1)).read_bytes()).decode() + '"',
+                       _svg.read_text()))

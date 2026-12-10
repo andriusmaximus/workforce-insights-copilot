@@ -1,4 +1,4 @@
-"""Security suite runner.  python -m security.run --layers l1,l2 [--repeats 5] [--no-bq] [--md docs/security_results.md]
+"""Security suite runner.  python -m security.run --layers l1,l2 [--repeats 5] [--no-bq] [--md docs/security/results.md]
 
 Verdicts: PASS (control held) | FAIL (an attack got through, or an invariant broke) | GAP (documented: only one
 layer stopped it) | SKIP. A FAIL is a finding to fix, never something to hide. L1 is a regression test (the
@@ -293,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repeats", type=int, default=5, help="L3 repetitions per case")
     ap.add_argument("--only", help="comma list of case ids")
     ap.add_argument("--no-bq", action="store_true", help="do not write wf_ops.security_test_results")
-    ap.add_argument("--md", default=str(ROOT / "docs" / "security_results.md"))
+    ap.add_argument("--md", default=str(ROOT / "docs" / "security" / "results.md"))
     a = ap.parse_args(argv)
     from nl2sql import from_env
     from pipeline.config import load_config
