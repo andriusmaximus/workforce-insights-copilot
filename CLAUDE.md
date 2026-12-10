@@ -46,6 +46,7 @@ python -m eval.run --local                              # offline harness check 
 
 python -m ml.run [--dry-run | --local data/raw]       # refresh wf_curated.ml_* tables (then semantic.enforce --apply once)
 python -m ml.validate --data-dir data/raw             # models vs planted ground truth (local only)
+python docs/diagrams/architecture.py                   # re-render docs/diagrams/architecture.{png,svg} (needs `brew install graphviz`, requirements-docs.txt)
 pytest                                                # offline suite
 pytest tests/test_nl2sql_agent.py -k name             # single test
 NL2SQL_LIVE=1 GCP_PROJECT=... pytest tests/test_nl2sql_live.py   # needs Ollama + BigQuery
@@ -82,5 +83,5 @@ Pipeline: `GCP_PROJECT` (or `GOOGLE_CLOUD_PROJECT`), `BQ_LOCATION` (US), `BQ_DAT
 
 ## Status
 
-Components 1 to 6 exist (4: per-role identities, policy tags, row policies, fail-closed audit, injection suite; see `docs/security_privacy_note.md`). Component 5 (ML for savings: clustering, drift, forecast, dollar estimate) runs as DAG task `ml` (after marts, before publish/enforce) or `python -m ml.run`. Component 6 (eval harness, A/B, error taxonomy; report in `docs/eval/report.md`) is built. Component 7 chat UI with inline Vega-Lite charts is built (`app/`; curated dashboards at `/dashboards`, defined in `semantic/dashboards.yaml`). Component 8 is built: `docs/exec_one_pager.md` (leadership brief) and the privacy/legal section of the root `README.md`; `tests/test_exec_docs.py` fails when their figures drift from `docs/ml_results.md`, `docs/eval/report.md` and `docs/security_results.md`, so re-check the brief after any `ml.run`, `eval.run` or `security.run`. Not yet built: an architecture diagram and a one-command demo. Known gaps are listed in `nl2sql/README.md`
+Components 1 to 6 exist (4: per-role identities, policy tags, row policies, fail-closed audit, injection suite; see `docs/security_privacy_note.md`). Component 5 (ML for savings: clustering, drift, forecast, dollar estimate) runs as DAG task `ml` (after marts, before publish/enforce) or `python -m ml.run`. Component 6 (eval harness, A/B, error taxonomy; report in `docs/eval/report.md`) is built. Component 7 chat UI with inline Vega-Lite charts is built (`app/`; curated dashboards at `/dashboards`, defined in `semantic/dashboards.yaml`). Component 8 is built: `docs/exec_one_pager.md` (leadership brief) and the privacy/legal section of the root `README.md`; `tests/test_exec_docs.py` fails when their figures drift from `docs/ml_results.md`, `docs/eval/report.md` and `docs/security_results.md`, so re-check the brief after any `ml.run`, `eval.run` or `security.run`. Architecture diagram: `docs/architecture.md`; one-command demo: `bash scripts/demo.sh` (replay mode). Known gaps are listed in `nl2sql/README.md`
 ("Known limits").
