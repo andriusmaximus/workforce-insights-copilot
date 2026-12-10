@@ -32,7 +32,7 @@ rows), so the range reflects sampling noise as well as the assumptions.
 - **Volume comes from timesheets, not task logs.** Task logs are a sample (about 1% of timesheet hours), so they
   only supply each role's *share* of time on candidate tasks, weighted by logged hours.
 - **Valued at the billed rate** (what is actually paid), so it is consistent with the drift numbers.
-- The savings dollars derive from `billed_rate`, so those columns are `confidential` (exec only).
+- The savings dollars derive from `billed_rate`, so those columns are `confidential` (visible to `exec` and `analyst`, not `vendor_manager`).
 
 ## Models
 
