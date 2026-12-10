@@ -23,6 +23,21 @@ rows, nested values) -> table. Reasons: the model never writes a spec (injection
 response schema stay unchanged, so eval runs remain comparable. A model "chart hint" is deferred.
 Number formats come from `metrics_used[].unit` and are applied only when the result column name equals the metric name.
 
+## Curated dashboards
+`/dashboards` (link in the chat header) shows the KPIs leadership asks for most: vendor cost and productivity,
+attrition, cost and budget, and modelled savings opportunities. Tiles are declared in `semantic/dashboards.yaml` as a
+metric plus dimensions, never SQL. `app/dashboards.py` compiles each tile with `semantic.compiler` and runs it through
+the same agent path as a chat question (guardrails, the role's own BigQuery identity, dry run, fail-closed audit); a
+stub stands in for the model. So a dashboard cannot reach data a chat question could not, every tile load writes an
+audit row (`[dashboard] <dashboard>/<tile>`), and chart types come from `nl2sql/charts.py`.
+- Live mode only: replay has no data behind it, so the page says so. Role and scope are fixed per process as in chat.
+- Tiles load one by one (`GET /api/dashboards/{dashboard}/{tile}`) and are cached 10 minutes per process; failures are not cached.
+- A tile the role may not query shows "Not available for this role" (no SQL, no detail). For `vendor_manager` that is
+  expected for the ML savings tiles.
+- Each tile shows its SQL and metric definitions under "SQL and definitions".
+- Tested offline in `tests/test_dashboards.py`; all 10 tiles were also checked live as `analyst` against BigQuery
+  (`python -m app --role analyst`).
+
 ## Security notes
 - Role/scope are set at startup. A client-sent `role`, `scope` or header is ignored (tested). No auth layer: localhost only.
 - The response is a whitelist. SQL, metric definitions, rows and the chart are sent only when `status == ok`;

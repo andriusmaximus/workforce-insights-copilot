@@ -122,7 +122,8 @@ class AskBody(BaseModel):
     model_config = {"extra": "ignore"}          # a client-supplied role/scope is ignored, not honoured
 
 
-def create_app(answerer: Answerer, row_limit: int = 1000) -> FastAPI:
+def create_app(answerer: Answerer, row_limit: int = 1000, dashboards=None) -> FastAPI:
+    """`dashboards`: an `app.dashboards.DashboardService` (live mode) or None (replay: no data to show)."""
     app = FastAPI(title="Workforce Insights Copilot", docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.middleware("http")
@@ -148,9 +149,30 @@ def create_app(answerer: Answerer, row_limit: int = 1000) -> FastAPI:
             raise HTTPException(422, "empty question")
         return JSONResponse(serialize(answerer.ask(q), row_limit))
 
+    @app.get("/api/dashboards")
+    def dashboard_list():
+        if dashboards is None:
+            return {"available": False, "dashboards": []}
+        return {"available": True, "dashboards": dashboards.structure()}
+
+    @app.get("/api/dashboards/{dashboard_id}/{tile_id}")
+    def dashboard_tile(dashboard_id: str, tile_id: str):    # plain def: the query blocks
+        if dashboards is None or not dashboards.has(dashboard_id, tile_id):
+            raise HTTPException(404, "unknown tile")
+        body = serialize(dashboards.run(dashboard_id, tile_id), row_limit)
+        body["title"] = dashboards.title(dashboard_id, tile_id)
+        if body["status"] != "ok":                           # the tile is not the user's question: say so plainly
+            body["answer_text"] = ("Not available for this role." if body["status"] == "blocked"
+                                   else "This tile could not be loaded.")
+        return JSONResponse(body)
+
     @app.get("/")
     def index():
         return FileResponse(STATIC / "index.html")
+
+    @app.get("/dashboards")
+    def dashboards_page():
+        return FileResponse(STATIC / "dashboard.html")
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     return app
