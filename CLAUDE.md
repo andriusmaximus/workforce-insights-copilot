@@ -4,7 +4,7 @@ Portfolio project "Workforce Insights Copilot": a governed NL→SQL analytics to
 extended-workforce data (contractors, vendors, agencies) in BigQuery. `TASK.md` has the full brief and
 the 8 components; this file covers what you need to work in the repo.
 
-Not a git repo. All data is synthetic: never add real workforce data.
+Git repo (default branch `main`). All data is synthetic: never add real workforce data.
 
 ## Layout
 
@@ -20,6 +20,7 @@ Not a git repo. All data is synthetic: never add real workforce data.
 | `ml/` | Component 5: task clustering, rate-card drift, forecast, dollar estimate (`assumptions.yaml`), `run.py` (BigQuery writer), `validate.py` (local, vs planted ground truth). See `docs/ml_savings.md` |
 | `eval/` | Component 6: gold set (`gold.yaml`, hash-frozen), scoring (`metrics.py`), A/B stats (`stats.py`), arms (`variants.py`), error taxonomy, runner `python -m eval.run`, report `docs/eval/report.md` (findings `docs/eval/findings.md`, older runs `docs/eval/history/`). Gold snapshot: `python -m eval.validate_gold --bq` |
 | `app/` | Component 7: FastAPI chat (`python -m app --role analyst`, `--replay` for canned gold results) + static Vega-Lite UI (vendored libs, strict CSP). Specs come from `nl2sql/charts.py` (deterministic, inline data only). See `app/README.md` |
+| `docs/exec_one_pager.md`, `README.md` | Component 8: leadership brief (one page, synthetic estimates) and the privacy/legal reviewer section |
 | `tests/` | pytest, mostly offline |
 
 BigQuery datasets (prefix `wf_`): `wf_raw`, `wf_staging`, `wf_curated`, `wf_ops`.
@@ -81,5 +82,5 @@ Pipeline: `GCP_PROJECT` (or `GOOGLE_CLOUD_PROJECT`), `BQ_LOCATION` (US), `BQ_DAT
 
 ## Status
 
-Components 1 to 6 exist (4: per-role identities, policy tags, row policies, fail-closed audit, injection suite; see `docs/security_privacy_note.md`). Component 5 (ML for savings: clustering, drift, forecast, dollar estimate) runs as DAG task `ml` (after marts, before publish/enforce) or `python -m ml.run`. Component 6 (eval harness, A/B, error taxonomy; report in `docs/eval_report.md`) is built. Component 7 chat UI with inline Vega-Lite charts is built (`app/`; curated dashboards still deferred). Not yet built (per `TASK.md`): 8 exec one-pager. Known gaps are listed in `nl2sql/README.md`
+Components 1 to 6 exist (4: per-role identities, policy tags, row policies, fail-closed audit, injection suite; see `docs/security_privacy_note.md`). Component 5 (ML for savings: clustering, drift, forecast, dollar estimate) runs as DAG task `ml` (after marts, before publish/enforce) or `python -m ml.run`. Component 6 (eval harness, A/B, error taxonomy; report in `docs/eval/report.md`) is built. Component 7 chat UI with inline Vega-Lite charts is built (`app/`; curated dashboards still deferred). Component 8 is built: `docs/exec_one_pager.md` (leadership brief) and the privacy/legal section of the root `README.md`; `tests/test_exec_docs.py` fails when their figures drift from `docs/ml_results.md`, `docs/eval/report.md` and `docs/security_results.md`, so re-check the brief after any `ml.run`, `eval.run` or `security.run`. Not yet built: curated dashboards, an architecture diagram and a one-command demo. Known gaps are listed in `nl2sql/README.md`
 ("Known limits").

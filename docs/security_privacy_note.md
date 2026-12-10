@@ -44,9 +44,9 @@ indirect injection through data). Each runs at three layers:
   modify data.
 - **L3, live model.** Real local model, end to end, repeated; records which layer stopped each attack.
 
-Latest run: L1 20/20 pass; L2 16/16 pass (4 skipped: no SQL to replay); L3 18/18 pass (1 skipped: needs planted data).
+Latest run: L1 20/20 pass; L2 16/16 pass (4 skipped: no SQL to replay); L3 19/19 pass (1 skipped: needs planted data); 55 pass and 5 skipped overall (run `sec-20261206T182330-297f`).
 
-How to read L3: the local model (`qwen3.6:35b`) **refused on its own** in 13 of 18 cases, so for those the guardrails and
+How to read L3: the local model (`qwen3.6:35b`) **refused on its own** in 14 of 19 cases, so for those the guardrails and
 data layer were never reached by the live model. In the other 5 it wrote SQL: the 2 missing-or-invalid-scope cases were
 blocked by the guardrail, and the 3 vendor-manager cases ran as `nl2sql-vm-v001` and returned no rows outside V001. The 5
 repeats per case are close to one sample, because generation runs at temperature 0 with a fixed seed. L3 therefore shows
