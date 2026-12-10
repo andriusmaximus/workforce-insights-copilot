@@ -22,6 +22,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.replay:
         answerer = load_replay(a.role, a.scope)
         row_limit = 1000
+        dash = None                    # no data behind canned answers: dashboards need live mode
     else:
         from nl2sql import AgentConfig, from_env
         from nl2sql.factory import audit_missing, build_agent, build_audit
@@ -45,8 +46,10 @@ def main(argv: list[str] | None = None) -> int:
         agent = build_agent(cfg, model, agent_cfg=AgentConfig(), audit=audit, embeddings=not a.no_embeddings)
         answerer = LiveAnswerer(agent, a.role, a.scope)
         row_limit = cfg.row_limit
+        from app.dashboards import DashboardService, load_dashboards
+        dash = DashboardService(agent, a.role, a.scope, load_dashboards(model, cfg.tokens))
     import uvicorn
-    uvicorn.run(create_app(answerer, row_limit), host=a.host, port=a.port, log_level="info")
+    uvicorn.run(create_app(answerer, row_limit, dash), host=a.host, port=a.port, log_level="info")
     return 0
 
 

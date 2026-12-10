@@ -1,0 +1,71 @@
+# Curated dashboards: the KPIs leadership asks for most. A tile names a metric from metrics.yaml and the
+# dimensions to group by; it never carries SQL or a formula. SQL comes from semantic/compiler.py and runs
+# through the normal guardrails, per-role identity and audit (see app/dashboards.py). Chart type is chosen by
+# nl2sql/charts.py from the result columns. A tile a role may not query shows "not available for this role".
+dashboards:
+  - id: vendor_cost
+    title: Vendor cost and productivity
+    tiles:
+      - id: cph_by_vendor
+        title: Highest cost per productive hour (last 13 weeks)
+        metric: cost_per_productive_hour
+        group_by: [vendor_name]
+        order: desc
+        limit: 10
+      - id: cph_trend
+        title: Cost per productive hour by week
+        metric: cost_per_productive_hour
+        group_by: [week]
+      - id: lowest_utilization
+        title: Lowest vendor utilization (last 13 weeks)
+        metric: vendor_utilization
+        group_by: [vendor_name]
+        order: asc
+        limit: 10
+  - id: attrition
+    title: Contractor attrition
+    tiles:
+      - id: attrition_trend
+        title: Attrition rate by month
+        metric: attrition_rate
+        group_by: [month]
+      - id: attrition_by_vendor
+        title: Highest attrition by vendor (last 12 months)
+        metric: attrition_rate
+        group_by: [vendor_name]
+        order: desc
+        limit: 10
+      - id: attrition_rising
+        title: Where attrition is rising (3-month rate vs 6 months ago)
+        metric: attrition_rate_3m_change_vs_6m_ago
+        group_by: [vendor, vendor_name, month]
+        order: desc
+        limit: 10
+  - id: cost_budget
+    title: Cost and budget
+    tiles:
+      - id: spend_trend
+        title: Spend by month
+        metric: cost_center_spend_usd
+        group_by: [month]
+      - id: budget_burn
+        title: Cost centres closest to budget (last 12 months)
+        metric: budget_utilization
+        group_by: [cost_center_name]
+        order: desc
+        limit: 10
+  - id: savings
+    title: Savings opportunities (modelled estimates)
+    tiles:
+      - id: automation_by_role
+        title: Estimated automation savings per month, by role
+        metric: est_automation_savings_monthly_usd
+        group_by: [worker_role]
+        order: desc
+        limit: 10
+      - id: drift_overbilled
+        title: Billed above rate card, last 13 weeks, by vendor
+        metric: drift_overbilled_usd_13w
+        group_by: [vendor]
+        order: desc
+        limit: 10
