@@ -1,0 +1,11 @@
+body.dash { height:auto; min-height:100vh; }
+header nav { margin-left:auto; display:flex; gap:14px; font-size:14px; }
+header nav a { color:var(--accent); text-decoration:none; }
+header nav a[aria-current] { color:var(--ink); font-weight:600; }
+body.dash main { max-width:1200px; overflow:visible; }
+section.dashboard h2 { font-size:15px; margin:26px 0 10px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:14px; }
+.tile { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; min-height:120px; }
+.tile h3 { font-size:13px; font-weight:600; margin:0 0 4px; color:var(--mute); }
+.tile.error { border-color:var(--warn); }
+.tile .scroll { max-height:240px; }

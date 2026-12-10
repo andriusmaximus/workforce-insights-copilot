@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboards - Workforce Insights Copilot</title>
+  <link rel="stylesheet" href="/static/chat.css">
+  <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body class="dash">
+  <header>
+    <h1>Workforce Insights Copilot</h1>
+    <span id="ident" class="pill"></span>
+    <span class="pill warn">Synthetic data</span>
+    <nav><a href="/">Chat</a> <a href="/dashboards" aria-current="page">Dashboards</a></nav>
+  </header>
+  <main id="board" aria-live="polite"></main>
+  <script src="/static/vendor/vega.min.js"></script>
+  <script src="/static/vendor/vega-lite.min.js"></script>
+  <script src="/static/vendor/vega-embed.min.js"></script>
+  <script src="/static/vendor/vega-interpreter.min.js"></script>
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>
