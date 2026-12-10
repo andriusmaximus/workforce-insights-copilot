@@ -27,8 +27,17 @@ nl2sql agent: retrieval (semantic layer) -> local LLM -> SQL guardrails -> dry r
 BigQuery: wf_raw -> wf_staging -> wf_curated (marts, ML tables), wf_ops (audit, test results)
 ```
 
-No full architecture diagram or single-command demo exists yet. The closest thing is the canned-data chat UI:
-`python -m app --replay`. It needs the pip requirements and `eval/gold_results.json`, but no Ollama and no BigQuery.
+Full diagram: [`docs/architecture.md`](docs/architecture.md).
+
+## One-command demo
+
+```bash
+bash scripts/demo.sh            # then open http://127.0.0.1:8000
+```
+
+Serves canned gold-set answers and charts (`python -m app --replay`): no Ollama, no BigQuery, no credentials.
+Dashboards and free-form questions need live mode (see `CLAUDE.md`).
+
 ## For privacy and legal reviewers
 
 This section is a plain-language summary. Evidence and detail are in
