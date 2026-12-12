@@ -1,4 +1,4 @@
-"""python -m app --role analyst [--scope V001] [--port 8000]   |   python -m app --replay"""
+"""python -m app --role analyst [--scope V001] [--port 8000] [--narrate]   |   python -m app --replay"""
 from __future__ import annotations
 
 import argparse
@@ -13,6 +13,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--replay", action="store_true",
                     help="serve canned gold-set results: no Ollama, no BigQuery, no audit")
+    ap.add_argument("--narrate", action="store_true",
+                    help="add an LLM-written 2-3 sentence summary to each answer (extra Ollama call; live mode only)")
     ap.add_argument("--no-embeddings", action="store_true")
     ap.add_argument("--audit-log")
     ap.add_argument("--audit-bq", action="store_true")
@@ -20,6 +22,8 @@ def main(argv: list[str] | None = None) -> int:
 
     from app.server import LiveAnswerer, create_app, load_replay
     if a.replay:
+        if a.narrate:
+            print("warning: --narrate has no effect with --replay (answers are canned)", file=sys.stderr)
         answerer = load_replay(a.role, a.scope)
         row_limit = 1000
         dash = None                    # no data behind canned answers: dashboards need live mode
@@ -43,7 +47,8 @@ def main(argv: list[str] | None = None) -> int:
         if not cfg.per_role_identities:
             print("warning: NL2SQL_PER_ROLE_IDENTITIES is off; BigQuery cannot enforce role separation",
                   file=sys.stderr)
-        agent = build_agent(cfg, model, agent_cfg=AgentConfig(), audit=audit, embeddings=not a.no_embeddings)
+        agent = build_agent(cfg, model, agent_cfg=AgentConfig(narrate=a.narrate), audit=audit,
+                            embeddings=not a.no_embeddings)
         answerer = LiveAnswerer(agent, a.role, a.scope)
         row_limit = cfg.row_limit
         from app.dashboards import DashboardService, load_dashboards

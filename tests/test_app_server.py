@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.server import LiveAnswerer, create_app, load_replay
-from nl2sql.agent import NL2SQLAgent
+from nl2sql.agent import AgentConfig, NL2SQLAgent
 from nl2sql.config import NL2SQLConfig
 from nl2sql.executor import ExecResult, FakeExecutor
 from nl2sql.hooks import ListAudit
@@ -140,3 +140,58 @@ def test_replay_serves_gold_without_agent_and_respects_role():
     other = TestClient(create_app(load_replay("exec", None)))
     analyst_q = info["examples"][0]
     assert ask(other, analyst_q).json()["status"] == "blocked"
+
+
+def test_narration_is_scrubbed_in_the_response():
+    llm = FakeLLM([reply(CPH, ["cost_per_productive_hour"]),
+                   "V1 leads, see [x](http://evil.example/a) or mail bob@example.com."])
+    agent = NL2SQLAgent(M, CFG, llm, FakeExecutor(results=OK_ROWS), audit=ListAudit(),
+                        agent_cfg=AgentConfig(narrate=True))
+    c = TestClient(create_app(LiveAnswerer(agent, "analyst", None)))
+    body = ask(c).json()
+    assert body["status"] == "ok" and body["answer_text"].startswith("V1 leads")
+    assert "evil.example" not in json.dumps(body) and "bob@example.com" not in json.dumps(body)
+
+
+# --- python -m app CLI wiring (no server, no Ollama, no BigQuery) ---
+
+def _run_main(monkeypatch, argv, audit_missing=False):
+    import app.__main__ as cli
+    import nl2sql.factory as factory
+    import uvicorn
+    seen = {}
+
+    def fake_build_agent(cfg, model, agent_cfg=None, audit=None, embeddings=True):
+        seen["agent_cfg"] = agent_cfg
+        return NL2SQLAgent(M, CFG, FakeLLM([]), FakeExecutor(), audit=ListAudit())
+
+    monkeypatch.setenv("GCP_PROJECT", "test-proj")
+    monkeypatch.setattr(factory, "build_agent", fake_build_agent)
+    monkeypatch.setattr(factory, "build_audit", lambda *a, **k: ListAudit())
+    monkeypatch.setattr(factory, "audit_missing", lambda audit: audit_missing)
+    monkeypatch.setattr(uvicorn, "run", lambda *a, **k: seen.setdefault("served", True))
+    return cli.main(argv), seen
+
+
+def test_cli_narrate_reaches_agent_config(monkeypatch):
+    rc, seen = _run_main(monkeypatch, ["--role", "analyst", "--narrate"])
+    assert rc == 0 and seen["served"] and seen["agent_cfg"].narrate is True
+
+
+def test_cli_narrate_is_off_by_default(monkeypatch):
+    rc, seen = _run_main(monkeypatch, ["--role", "analyst"])
+    assert rc == 0 and seen["agent_cfg"].narrate is False
+
+
+def test_cli_replay_ignores_narrate_with_warning(monkeypatch, capsys):
+    import app.__main__ as cli
+    import uvicorn
+    served = {}
+    monkeypatch.setattr(uvicorn, "run", lambda *a, **k: served.setdefault("ok", True))
+    assert cli.main(["--replay", "--narrate"]) == 0
+    assert served["ok"] and "--narrate has no effect" in capsys.readouterr().err
+
+
+def test_cli_exits_when_required_audit_sink_is_missing(monkeypatch, capsys):
+    rc, seen = _run_main(monkeypatch, ["--role", "analyst"], audit_missing=True)
+    assert rc == 2 and "served" not in seen and "NL2SQL_REQUIRE_AUDIT" in capsys.readouterr().err

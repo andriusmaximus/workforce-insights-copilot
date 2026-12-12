@@ -38,6 +38,9 @@ bash scripts/demo.sh            # then open http://127.0.0.1:8000
 Serves canned gold-set answers and charts (`python -m app --replay`): no Ollama, no BigQuery, no credentials.
 Dashboards and free-form questions need live mode (see `CLAUDE.md`).
 
+Live mode and flags (`--role`, `--scope`, `--narrate`, `--audit-log`, ...) are documented in
+[`app/README.md`](app/README.md#running-the-app), e.g. `python -m app --role analyst --narrate`.
+
 ## For privacy and legal reviewers
 
 This section is a plain-language summary. Evidence and detail are in

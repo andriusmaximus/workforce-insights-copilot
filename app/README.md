@@ -12,9 +12,34 @@ nl2sql agent (retrieval -> LLM -> guardrails -> dry run -> execute, fail-closed 
    v   after answer() returns:  nl2sql/charts.build_chart(columns, types, rows, metrics_used)
 ```
 
-Run: `python -m app --role analyst` (needs Ollama + BigQuery), `python -m app --role vendor_manager --scope V001`,
-or `python -m app --replay` for canned gold-set results (no Ollama, no BigQuery, no audit; fixed REPLAY banner).
-Opens on http://127.0.0.1:8000. Add `--audit-log f.jsonl` or `--audit-bq`; `NL2SQL_REQUIRE_AUDIT=1` is honoured.
+## Running the app
+
+Setup once: `source .venv/bin/activate`, `export GCP_PROJECT=<project>` with ADC for live mode, and Ollama running with the
+model from `NL2SQL_MODEL`.
+
+```bash
+python -m app --replay                                  # canned gold-set answers, no Ollama/BigQuery/credentials
+python -m app --role analyst                            # live, as the analyst identity
+python -m app --role vendor_manager --scope V001        # live, row-scoped to one vendor
+python -m app --role analyst --narrate --audit-log audit.jsonl
+```
+
+Opens on http://127.0.0.1:8000 (dashboards at `/dashboards`, live mode only).
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--role {exec,analyst,vendor_manager}` | `analyst` | Identity and policies for the whole process; the client cannot change it |
+| `--scope VENDOR_ID` | none | Vendor id, required for `vendor_manager`; taken from this flag, never from user text |
+| `--host` | `127.0.0.1` | Bind address. There is no auth layer: keep it on localhost |
+| `--port` | `8000` | Port |
+| `--replay` | off | Serve canned gold-set results (REPLAY banner); no Ollama, BigQuery or audit; no dashboards |
+| `--narrate` | off | Add a 2-3 sentence LLM summary above each answer table. One extra Ollama call per answer that returns rows; live mode only (ignored with a warning under `--replay`); dashboard tiles never narrate |
+| `--no-embeddings` | off | Skip embedding-based retrieval |
+| `--audit-log FILE` | none | Append audit rows to a JSONL file |
+| `--audit-bq` | off | Write audit rows to `wf_ops` in BigQuery |
+
+`NL2SQL_REQUIRE_AUDIT=1` is honoured: startup fails unless `--audit-log` or `--audit-bq` is given. Other settings
+(model, row limit, byte caps) are environment variables listed in `nl2sql/config.py`.
 
 ## Chart selection (deliberate deviation from TASK.md "the model picks a chart type")
 Rules on column kinds, not a model choice: text+number -> bar (horizontal above 8, top 25), date/ordinal+number -> line
